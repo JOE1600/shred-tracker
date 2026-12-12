@@ -6,7 +6,8 @@ A free water, workout and food tracker that runs in your browser. No sign-up.
 
 ## What it does
 
-- **Water:** a little pink buddy starts each day empty. Pick a drink, hold the buddy under the jug and they fill up as you go, with surprises along the way.
+- **Girl or Boy mode:** switch at the top of the app. Girl mode is pink with a bow, Boy mode is blue with a cap.
+- **Water:** a little buddy starts each day empty. Pick a drink, hold the buddy under the jug and they fill up as you go, with surprises along the way.
 - **Workout:** log weight and reps for each set. The rest countdown starts by itself and beeps when the next set is due.
 - **Food:** one-tap meals with protein, carbs, fat and calories.
 - **Body:** steps, morning weight and weekly trends.
