@@ -171,6 +171,21 @@ header{background:rgba(255,255,255,.78)}
 #toast{animation:none}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cff3d8b)}
 @media(prefers-reduced-motion:reduce){main section:not([hidden]),#timer{animation:none}.bar .fl,#wprog,.wk div{transition:none}}
+.rbig{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:18px;padding:3px 10px;border-radius:8px}
+.mm{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
+.mm svg{width:100%;height:auto;max-height:240px}
+.mm .sk{fill:var(--mut);opacity:.22}.mm .mo{fill:var(--mut);opacity:.28;stroke:var(--bg);stroke-width:.8}.mm .mp{fill:var(--red);stroke:var(--bg);stroke-width:.8}.mm .ms{fill:var(--red);opacity:.45;stroke:var(--bg);stroke-width:.8}
+.mm .ml{font-size:11px;text-anchor:middle;fill:var(--mut)}
+.mt{font-size:15px;line-height:1.9}.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:14px}.tag.p{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.tempo{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0 8px;background:var(--pan)}
+.tempo .th{font-size:15px}.tempo .tw{font-size:15px;margin-top:4px}
+.tb{position:relative;display:flex;gap:3px;margin-top:6px;font-size:13px;overflow:hidden;border-radius:6px}
+.tb span{background:var(--steel);padding:5px 6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb span.hold{background:var(--red);color:#fff}
+.tb i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);left:0}
+@media(prefers-reduced-motion:no-preference){.tb i{animation:tp 5s linear infinite}}
+@keyframes tp{from{left:0}to{left:calc(100% - 3px)}}
+.exn{font-size:15px;margin:4px 0 8px;color:var(--mut)}
+@media(max-width:480px){.mm{grid-template-columns:minmax(0,1fr)}.mm svg{max-height:220px}}
 </style>
 <style>
 #mode{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--cffe1ee);border:1px solid var(--cffc9de);align-self:center}
@@ -411,22 +426,55 @@ const W=(n,a)=>Array(n).fill(a);
 const monday=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const GYMDAY=n=>[[7,7.25,"rest","Wake up · glass of water"],[7.5,8,"eat","Breakfast"],[9,17,"work","Work / study"],[12.5,13,"eat","Lunch"],[17.5,18.75,"gym","Gym – "+n],[19.25,19.75,"eat","Dinner"],[22.5,24,"sleep","Bed"]].filter(r=>r[3]!="Lunch").flatMap(r=>r[2]=="work"?[[9,12.5,"work","Work / study"],[12.5,13,"eat","Lunch"],[13,17,"work","Work / study"]]:[r]);
 const OFFDAY=x=>[[7.5,7.75,"rest","Wake up · glass of water"],[8,8.5,"eat","Breakfast"],[10,10.5,"cardio","Easy walk or ride (30 min)"],[12.5,13,"eat","Lunch"],[18.5,19,"eat","Dinner"],[22.5,24,"sleep","Bed"]];
-const DEF={start:monday(),weeks:8,phaseWeeks:4,
+const DEF={v:2,start:monday(),weeks:8,phaseWeeks:4,
  targets:{p:120,c:220,f:60,k:1900,steps:8000},
- split:{Mon:"push",Tue:"",Wed:"pull",Thu:"",Fri:"legs",Sat:"",Sun:""},
- absDays:{1:["Wed"],2:["Mon","Wed"]},
+ split:{Mon:"shoulders + arms",Tue:"",Wed:"",Thu:"legs A (quads)",Fri:"pull",Sat:"push",Sun:"legs B (hams + glutes)"},
+ absDays:{1:["Mon"],2:["Mon"]},
  cardio:[[1,4,"30 min easy walk, ride or swim"],[5,8,"35 min easy, with 5 short faster bursts"]],
  foods:[["Breakfast: oats + milk + banana",15,68,9],["Lunch: chicken wrap + salad",35,45,13],["Dinner: chicken + rice + veg",45,65,12],["2 eggs",13,1,10],["Toast (1 slice)",4,15,1],["Banana",1,27,0],["Greek yoghurt 170 g",17,6,1],["Protein shake",25,3,2],["Tofu 150 g",18,4,11],["Rice 1 cup cooked",4,45,0],["Olive oil 1 tbsp",0,0,14],["Vegetables",2,8,0]],
- sched:{Mon:GYMDAY("PUSH"),Tue:OFFDAY(),Wed:GYMDAY("PULL"),Thu:OFFDAY(),Fri:GYMDAY("LEGS"),Sat:OFFDAY(),Sun:OFFDAY()},
- program:{
-1:{push:[["Bench press or push-ups",["12 warm-up","10","10","10"],90,"Shoulder blades back, feet flat"],["DB shoulder press",W(3,"10"),75,""],["DB lateral raise",W(3,"12"),60,"Light weight, slow down"],["Rope pushdown",W(3,"12"),60,""]],
-pull:[["Lat pulldown",["12 warm-up","10","10","10"],90,"Pull elbows to your sides"],["Seated cable row",W(3,"10"),75,""],["Face pull",W(3,"15"),60,""],["DB curl",W(3,"12"),60,""]],
-legs:[["Goblet squat",["12 warm-up","10","10","10"],90,"Chest up, knees follow toes"],["Romanian deadlift",W(3,"10"),90,"Soft knees, push hips back"],["Leg press",W(3,"12"),75,""],["Calf raise",W(3,"15"),45,""]],
-abs:[["Plank",W(3,"30 seconds"),45,""],["Dead bug",W(3,"10 each side"),45,"Lower back stays on the floor"]]},
-2:{push:[["Incline DB press",["12 warm-up","10","8","8"],90,""],["Machine chest press",W(3,"10"),75,""],["Standing shoulder press",W(3,"8"),90,"Squeeze glutes, ribs down"],["DB lateral raise",["12","12","12 + drop set 10"],60,""],["Overhead triceps extension",W(3,"12"),60,""]],
-pull:[["Assisted pull-up",["8 warm-up","8","8","8"],90,""],["Chest-supported row",W(3,"10"),75,""],["Single-arm cable row",W(3,"10 each arm"),60,""],["Rear delt fly",W(3,"15"),60,""],["Hammer curl",["12","12","12 + drop set 10"],60,""]],
-legs:[["Squat",["10 warm-up","8","8","8"],120,"Use safety bars"],["Hip thrust",W(3,"10, hold 1 s at top"),90,""],["Walking lunge",W(3,"10 each leg"),75,""],["Leg curl",W(3,"12"),60,""],["Calf raise",W(4,"15"),45,""]],
-abs:[["Plank",W(3,"45 seconds"),45,""],["Cable crunch",W(3,"15"),45,""]]}}};
+ sched:{Mon:GYMDAY("SHOULDERS + ARMS"),Tue:OFFDAY(),Wed:OFFDAY(),Thu:GYMDAY("LEGS A – QUADS"),Fri:GYMDAY("PULL"),Sat:GYMDAY("PUSH"),Sun:GYMDAY("LEGS B – HAMS + GLUTES")},
+ program:(()=>{const P={
+"shoulders + arms":[
+ ["Smith incline press",["10 ramp-up (light)","8–10","8–10"],120,"Before you start: 5 min easy cardio + light shoulder circles.","pause at the bottom – bar just above your chest",[["chest"],["frontdelts","triceps"]]],
+ ["Seated DB shoulder press",W(3,"8–10"),120,"Elbows slightly in front of your body.","pause at the bottom – dumbbells at ear level",[["frontdelts","sidedelts"],["triceps"]]],
+ ["Single-arm cable lateral raise",W(3,"12–15 each arm"),60,"Cable behind your body, lead with the elbow.","squeeze at the top – arm at shoulder height",[["sidedelts"],[]]],
+ ["Rear delt machine fly",W(3,"12–15"),60,"Pull wide, don't shrug.","squeeze at the back – arms out wide",[["reardelts"],["upperback"]]],
+ ["EZ-bar curl / machine dips",W(3,"10–12 / 10–12"),90,"Superset: curls, then straight into dips, then rest.","squeeze at the top of the curl · pause at the bottom of the dip",[["biceps","triceps"],["forearms","chest"]]],
+ ["Hammer curl / overhead DB extension",W(3,"12 / 12"),75,"Superset: curls, then straight into extensions, then rest.","squeeze at the top of the curl · stretch at the bottom of the extension",[["biceps","forearms","triceps"],[]]]],
+"legs A (quads)":[
+ ["Smith squat – heels elevated (or hack squat)",["10 ramp-up (light)","8–10","8–10","8–10"],180,"Before you start: 5–8 min bike + 2 light sets of leg extensions. Stance shoulder width, knees travel forward.","pause at the bottom – deep stretch, stay tight",[["quads"],["glutes","adductors"]]],
+ ["Leg press – normal stance",W(3,"10–12"),120,"Feet in the middle of the platform. Don't lock your knees at the top.","pause at the bottom – knees deep, lower back stays on the pad",[["quads"],["glutes","adductors"]]],
+ ["DB Bulgarian split squat",W(3,"10 each leg"),90,"Both legs = one set. Front foot far enough forward that your knee travels over your toes.","pause at the bottom – back knee just above the floor",[["quads","glutes"],["adductors"]]],
+ ["Leg extension",["12–15","12–15","12–15 + drop set"],75,"Last set: drop the weight about 30% and keep going.","squeeze at the top – legs straight, quads flexed hard",[["quads"],[]]],
+ ["Seated leg curl",W(3,"10–12"),90,"Lean forward a little for a bigger stretch.","squeeze at the bottom of the curl – heels pulled in",[["hamstrings"],["calves"]]],
+ ["Standing calf raise",W(4,"10–15"),60,"Full range: heels right down, then all the way up.","2 s stretch at the bottom (instead of 1 s)",[["calves"],[]]]],
+"pull":[
+ ["Pull-ups (assisted if needed)",W(3,"6–10"),150,"Before you start: 5 min easy rowing. Full hang at the bottom.","pause at the top – chest to the bar, shoulders down",[["lats"],["biceps","upperback"]]],
+ ["Hammer Strength row",W(3,"8–10"),120,"Chest on the pad, drive your elbows back.","squeeze at the back – shoulder blades together",[["upperback","lats"],["reardelts","biceps"]]],
+ ["Single-arm lat pulldown",W(3,"10–12 each arm"),90,"Pull your elbow down to your hip.","squeeze at the bottom – elbow at your side",[["lats"],["biceps"]]],
+ ["Seated cable row",W(3,"10–12"),90,"Let your shoulders stretch forward, then row.","squeeze at the back – handle to your belly",[["upperback","lats"],["reardelts","biceps"]]],
+ ["Straight-arm rope pulldown",W(2,"12–15"),60,"Arms nearly straight, hinge forward a little.","squeeze at the bottom – rope at your thighs",[["lats"],[]]],
+ ["Rear delt cable fly",W(3,"12–15"),60,"Pull wide, thumbs slightly down.","squeeze at the back – arms out wide",[["reardelts"],["upperback"]]],
+ ["Incline DB curl",W(3,"10–12"),75,"Arms hang behind you for a big stretch.","squeeze at the top – biceps flexed",[["biceps"],["forearms"]]]],
+"push":[
+ ["Incline DB press",["10 ramp-up (light)","8–10","8–10","8–10"],150,"Before you start: 5 min easy cardio + light shoulder circles. Bench about 30°, elbows about 45° from your body.","pause at the bottom – chest stretched",[["chest"],["frontdelts","triceps"]]],
+ ["Machine chest press – flat",W(3,"10–12"),120,"Shoulder blades pinned back.","pause at the stretch – handles by your chest",[["chest"],["frontdelts","triceps"]]],
+ ["Cable fly – mid height",W(3,"12–15"),90,"Slight bend in the elbows, like hugging a big tree.","squeeze in the middle – hands together, chest flexed",[["chest"],["frontdelts"]]],
+ ["Machine shoulder press",W(3,"8–10"),120,"Ribs down, don't arch your back.","pause at the bottom – handles at ear level",[["frontdelts","sidedelts"],["triceps"]]],
+ ["Lateral raise (DB or cable)",["12–15","12–15","12–15","12–15 + drop set"],60,"Lead with your elbows, raise to shoulder height.","squeeze at the top – arms at shoulder height",[["sidedelts"],["traps"]]],
+ ["Rope pushdown / overhead cable extension",W(3,"12–15 / 12–15"),75,"Superset: pushdowns, then straight into overhead extensions, then rest.","squeeze at the bottom of the pushdown · stretch at the bottom of the extension",[["triceps"],[]]]],
+"legs B (hams + glutes)":[
+ ["Romanian deadlift (barbell)",["10 ramp-up (light)","8–10","8–10","8–10"],150,"Before you start: 5–8 min bike + 1 light set of leg curls. Hips back, soft knees, bar close to your legs, back flat.","pause at the bottom – hamstring stretch, bar just below your knees",[["hamstrings","glutes"],["lowerback"]]],
+ ["Hack squat",W(3,"10–12"),120,"Feet low-to-middle on the platform for more quads.","pause at the bottom – deep stretch",[["quads"],["glutes"]]],
+ ["Lying leg curl",["10–12","10–12","10–12 + drop set"],90,"Hips pressed into the pad.","squeeze at the top – heels to your glutes",[["hamstrings"],["calves"]]],
+ ["Hip thrust machine",W(3,"10–12"),90,"Chin tucked, ribs down.","squeeze at the top – glutes hard",[["glutes"],["hamstrings"]]],
+ ["DB walking lunges",W(2,"12 each leg"),90,"Long steps = more glutes, short steps = more quads.","pause at the bottom – back knee near the floor",[["quads","glutes"],["adductors"]]],
+ ["Leg extension – lengthened partials",W(2,"15 + 5 half reps"),60,"Finisher: after the full reps, do 5 half reps in the bottom (stretched) part.","squeeze at the top on the full reps",[["quads"],[]]],
+ ["Seated calf raise",W(4,"12–15"),60,"","2 s stretch at the bottom (instead of 1 s)",[["calves"],[]]]],
+abs:[
+ ["Hanging leg raise",W(3,"10–20"),60,"No swinging – curl your pelvis up.","squeeze at the top",[["abs"],["obliques"]]],
+ ["Cable crunch",W(3,"12–15"),60,"Round your spine; don't pull with your arms.","squeeze at the bottom",[["abs"],[]]]]};
+ return {1:P,2:JSON.parse(JSON.stringify(P))}})()};
 const REMIND=new Set(["gym","cardio","eat","cook","sleep","rest"]);
 for(const d of WEEK)DEF.sched[d]=DEF.sched[d].map(r=>[r[0],r[1],r[2],r[3],REMIND.has(r[2])&&r[2]!="rest"||/wake/i.test(r[3])]);
 
@@ -448,15 +496,15 @@ let db=null, cache={}, loaded={}, last={}, timers={}, PLAN=null;
 const LS="shred:";
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k)||"null")}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
-PLAN=lsGet("plan");if(!PLAN){PLAN=clone(DEF);lsSet("plan",PLAN)}
+PLAN=lsGet("plan");if(!PLAN){PLAN=clone(DEF);lsSet("plan",PLAN)}else if((PLAN.v||0)<DEF.v){lsSet("planOld",PLAN);PLAN=Object.assign(clone(PLAN),{v:DEF.v,program:clone(DEF.program),split:clone(DEF.split),absDays:clone(DEF.absDays),sched:clone(DEF.sched)});lsSet("plan",PLAN)}
 const T=()=>PLAN.targets;
 const week=()=>Math.max(1,Math.floor((new Date(today().getFullYear(),today().getMonth(),today().getDate())-pdate(PLAN.start))/864e5/7)+1);
 const phase=()=>week()<=PLAN.phaseWeeks?"1":"2";
-function savePlan(msg){PLAN.at=Date.now();lsSet("plan",PLAN);if(db)db.doc("meta/plan").set(clone(PLAN)).then(()=>{$("sync").textContent="plan saved to your account"}).catch(()=>{$("sync").textContent="plan saved on this device only"});initGym();render()}
+function savePlan(msg){PLAN.at=Date.now();lsSet("plan",PLAN);if(db)db.doc("meta/plan").set(clone(PLAN)).then(()=>{$("sync").textContent="plan saved to your account"}).catch(()=>{$("sync").textContent="plan not saved – check your connection"});initGym();render()}
 const blank=()=>({sets:{},food:[],steps:0,weight:null,cardio:false,at:0});
 function day(k){if(!cache[k])cache[k]=lsGet("d:"+k)||blank();return cache[k]}
 function save(k){const d=day(k);d.at=Date.now();lsSet("d:"+k,d);
-  if(db&&loaded[k]){clearTimeout(timers[k]);timers[k]=setTimeout(()=>db.doc("days/"+k).set(clone(cache[k])).then(()=>{$("sync").textContent=""}).catch(()=>{$("sync").textContent="saved on this device only"}),700)}}
+  if(db&&loaded[k]){clearTimeout(timers[k]);timers[k]=setTimeout(()=>db.doc("days/"+k).set(clone(cache[k])).then(()=>{$("sync").textContent=""}).catch(()=>{$("sync").textContent="not saved – check your connection"}),700)}}
 function saveLast(){lsSet("last",last);if(db){clearTimeout(timers.last);timers.last=setTimeout(()=>db.doc("meta/last").set(clone(last)).catch(()=>{}),900)}}
 async function pull(k){if(!db)return;try{const s=await db.doc("days/"+k).get();if(s.exists){const r=s.data();if(!cache[k]||!cache[k].at||(r.at||0)>=cache[k].at){cache[k]=clone(r);lsSet("d:"+k,cache[k])}else{loaded[k]=true;save(k)}}else if(cache[k]&&cache[k].at){loaded[k]=true;save(k)}loaded[k]=true}catch(e){}}
 
@@ -566,7 +614,8 @@ $("ics").onclick=async()=>{const msg=$("icsMsg");
 
 
 // ---------- how-to tips ----------
-const TECH=[[/warm/i,"Warm-up","light weight, easy reps – just getting the muscle ready."],
+const TECH=[[/ramp-up/i,"Ramp-up set","a lighter set (about 60% of your working weight) to get ready – not a hard set."],[/warm/i,"Warm-up","light weight, easy reps – just getting the muscle ready."],
+ [/half reps|partials/i,"Lengthened partials","after the full reps, do small half reps in the stretched (bottom) part of the move."],
  [/drop/i,"Drop set","finish the reps, then straight away lower the weight about 20–30% and keep going with no rest."],
  [/tri-set/i,"Tri-set","three exercises back to back with no rest, then rest."],
  [/superset|\/|→/i,"Superset","do both exercises back to back with no rest in between, then take the rest."],
@@ -582,6 +631,33 @@ const TECH=[[/warm/i,"Warm-up","light weight, easy reps – just getting the mus
 function howTo(e){const txt=e[0]+" | "+e[1].join(" | ")+" | "+(e[3]||"");const seen=new Set();
   return TECH.filter(([re,t])=>re.test(txt)&&!seen.has(t)&&seen.add(t)).map(([,t,d])=>`<li><b>${t}:</b>${d}</li>`).join("")}
 
+
+// ---------- muscle map + tempo ----------
+const MNAME={chest:"Chest",frontdelts:"Front shoulders",sidedelts:"Side shoulders",reardelts:"Rear shoulders",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",quads:"Quads",adductors:"Inner thighs",hamstrings:"Hamstrings",glutes:"Glutes",calves:"Calves",lats:"Lats",upperback:"Upper back",traps:"Traps",lowerback:"Lower back"};
+// [view f=front b=back, cx, cy, rx, ry] – left side; mirrored automatically
+const MSHAPE={chest:[["f",41,55,9,7]],frontdelts:[["f",30,45,5,5]],sidedelts:[["f",26,47,3.5,6],["b",26,47,3.5,6]],reardelts:[["b",30,45,5,5]],
+ biceps:[["f",24.5,64,3.6,8]],triceps:[["b",24.5,64,3.8,8.5]],forearms:[["f",22,85,3.2,9],["b",22,85,3.2,9]],
+ abs:[["f",46.5,70,3.4,5],["f",46.5,81,3.4,5],["f",46.5,92,3.2,4.5]],obliques:[["f",38,80,3.5,9]],
+ quads:[["f",42,128,6.5,19]],adductors:[["f",47.5,121,2.5,10]],calves:[["f",42,164,4,11],["b",42,162,5.5,12]],
+ hamstrings:[["b",42,131,6.5,18]],glutes:[["b",42.5,106,8,8]],lats:[["b",37,67,7,13]],upperback:[["b",44,55,5.5,7]],traps:[["b",50,40,0,0],["f",40,38,5,3]],lowerback:[["b",46.5,88,3.5,8]]};
+function bodyMap(m){const pr=(m&&m[0])||[],se=(m&&m[1])||[];if(!pr.length&&!se.length)return "";
+ const fig=(v,ox)=>{let o=`<g transform="translate(${ox},0)"><circle cx="50" cy="16" r="9" class="sk"/><rect x="45" y="24" width="10" height="8" class="sk"/>
+  <rect x="30" y="34" width="40" height="66" rx="12" class="sk"/><rect x="33" y="92" width="34" height="18" rx="8" class="sk"/>
+  <rect x="19" y="40" width="11" height="58" rx="5.5" class="sk"/><rect x="70" y="40" width="11" height="58" rx="5.5" class="sk"/>
+  <rect x="34" y="104" width="15" height="78" rx="7" class="sk"/><rect x="51" y="104" width="15" height="78" rx="7" class="sk"/>`;
+  for(const [k,sh] of Object.entries(MSHAPE)){const cls=pr.includes(k)?"mp":se.includes(k)?"ms":"mo";
+   for(const [vv,cx,cy,rx,ry] of sh){if(vv!=v)continue;
+    if(k=="traps"&&v=="b"){o+=`<path d="M50 30 L62 40 L50 60 L38 40 Z" class="${cls}"/>`;continue}
+    for(const x of (cx==50?[50]:[cx,100-cx]))o+=`<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" class="${cls}"/>`}}
+  return o+`<text x="50" y="196" class="ml">${v=="f"?"front":"back"}</text></g>`};
+ return `<div class="mm"><svg viewBox="0 0 210 200" role="img" aria-label="Muscles worked: ${pr.map(k=>MNAME[k]).join(", ")}">${fig("f",0)}${fig("b",110)}</svg>
+  <div class="mt"><div><b>Main:</b> ${pr.map(k=>`<span class="tag p">${MNAME[k]}</span>`).join(" ")}</div>${se.length?`<div><b>Also:</b> ${se.map(k=>`<span class="tag">${MNAME[k]}</span>`).join(" ")}</div>`:""}</div></div>`}
+const fmtRest=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} min`:`${s} s`;
+function tempoBox(t){if(!t)return "";const two=/2 s stretch/i.test(t);
+ return `<div class="tempo"><div class="th"><b>Tempo 3 · 1 · 1</b> – every rep about ${two?6:5} seconds</div>
+  <div class="tb"><span style="flex:3"><b>3 s</b> lower slowly</span><span style="flex:${two?2:1}" class="hold"><b>${two?2:1} s</b> hold</span><span style="flex:1"><b>1 s</b> lift</span><i style="animation-duration:${two?6:5}s"></i></div>
+  <div class="tw">Hold = <b>${esc(t)}</b></div></div>`}
+function estMin(list){let sec=480;for(const [,e] of list){for(const t of e[1]){const each=/each (arm|leg)/i.test(t)?2:1;const r=parseInt(t)||10;sec+=Math.min(90,r*5)*each+e[2]}}return Math.round(sec/60)}
 // ---------- whole plan view ----------
 function renderBook(){const ph=$("bph").value,prog=PLAN.program[ph]||{};
   const order=[];WEEK.forEach(d=>{const w=PLAN.split[d];if(w&&!order.some(o=>o[1]==w))order.push([WEEK.filter(x=>PLAN.split[x]==w).join(" + "),w])});
@@ -590,7 +666,7 @@ function renderBook(){const ph=$("bph").value,prog=PLAN.program[ph]||{};
   let n=0;
   $("book").innerHTML=order.map(([days,w])=>{const ex=prog[w]||[];n+=ex.length;
     return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">${esc(days)} · ${esc(w)}</h2>${w!="abs"?`<button class="b ghost" data-go="${esc(w)}">Start this workout</button>`:""}</div>`+
-    (ex.length?ex.map(e=>`<div class="bk"><div><h4>${esc(e[0])}</h4><span class="note">${e[1].length} sets${e[3]?" · "+esc(e[3]):""}</span></div><ol>${e[1].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div class="rs">${e[2]} s<br><span class="note">rest</span></div>${howTo(e)?`<ul class="how" style="grid-column:1/-1">${howTo(e)}</ul>`:""}</div>`).join(""):`<p class="note">No exercises yet.</p>`)+`</div>`}).join("")+
+    (ex.length?ex.map(e=>`<div class="bk"><div><h4>${esc(e[0])}</h4><span class="note">${e[1].length} sets${e[3]?" · "+esc(e[3]):""}</span>${e[4]?`<span class="note"> · Tempo 3-1-1, hold = ${esc(e[4])}</span>`:""}</div><ol>${e[1].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div class="rs">${fmtRest(e[2])}<br><span class="note">rest</span></div>${e[5]?`<div style="grid-column:1/-1">${bodyMap(e[5])}</div>`:""}${howTo(e)?`<ul class="how" style="grid-column:1/-1">${howTo(e)}</ul>`:""}</div>`).join(""):`<p class="note">No exercises yet.</p>`)+`</div>`}).join("")+
     `<div class="card"><h2 style="font-size:28px">Cardio</h2>${PLAN.cardio.map(c=>`<p style="margin:6px 0"><b>Weeks ${c[0]}–${c[1]}:</b> ${esc(c[2])}</p>`).join("")}</div>`;
   $("bsum").textContent=`${order.length} workouts · rest days: ${rest.join(", ")||"none"}`;
   $("book").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{$("wph").value=ph;$("wday").value=b.dataset.go;gymPicked=true;show("gym")});}
@@ -611,7 +687,7 @@ function renderGym(){
   const ids=[];list.forEach(([g,e])=>e[1].forEach((x,si)=>ids.push(ph+"|"+g+"|"+e[0]+"|"+si)));
   const done=ids.filter(i=>d.sets[i]&&d.sets[i].done).length;
   $("whead").textContent=wd.charAt(0).toUpperCase()+wd.slice(1)+(PLAN.split[dayKey()]==wd?" · today":"");
-  $("wsum").textContent=`${done} of ${ids.length} sets${done?"":" · about "+Math.round(ids.length*1.9+10)+" min"}`;
+  $("wsum").textContent=`${done} of ${ids.length} sets${done?"":" · about "+estMin(list)+" min"}`;
   $("wprog").style.width=(ids.length?done/ids.length*100:0)+"%";
   if(done&&done==ids.length){const ss=ids.map(i=>d.sets[i]);const vol=ss.reduce((a,s)=>a+(s.w||0)*(s.r||0),0);const ts=ss.map(s=>s.t).filter(Boolean);const mins=ts.length>1?Math.round((Math.max(...ts)-Math.min(...ts))/60000):0;
     $("wdone").innerHTML=`<div class="card done-card"><h2 style="font-size:30px">Workout done 💪</h2><p style="margin:4px 0;font-size:18px">${ids.length} sets${vol?` · ${Math.round(vol).toLocaleString()} kg lifted`:""}${mins?` · ${mins} min`:""}. Have your smoothie now.</p></div>`}else $("wdone").innerHTML="";
@@ -619,7 +695,8 @@ function renderGym(){
     const id=ph+"|"+g+"|"+name, l=last[name], hw=howTo([name,sets,rst,note]);
     const names=TECH.filter(([re])=>re.test(name+" | "+sets.join(" | ")+" | "+(note||""))).map(x=>x[1]).filter((v,i,a)=>a.indexOf(v)==i);
     const exDone=sets.every((x,si)=>(d.sets[id+"|"+si]||{}).done);
-    return `<div class="card ex"${exDone?' style="opacity:.6"':""}><h3>${exDone?"✓ ":""}${esc(name)}</h3><div class="info">${sets.length} sets · rest ${rst} s${note?" · "+esc(note):""}</div>${hw?`<details class="hw"><summary>How: ${names.join(" · ")}</summary><ul class="how">${hw}</ul></details>`:""}${l?`<div class="last">Last time: ${esc(l)}${last["PR§"+name]?` <span class="pr">PR ${last["PR§"+name].w} kg × ${last["PR§"+name].r}</span>`:""}</div>`:""}${(()=>{const L=sets.map((t,si)=>[parseInt(t),last["§"+name+"|"+si]]).filter(x=>x[1]&&x[1].w&&!isNaN(x[0]));return L.length>=2&&L.every(([tr,ls])=>ls.r>=tr)?`<div class="hint">↑ You hit every rep last time – try +2.5 kg today</div>`:""})()}`+
+    const tmp=PLAN.program[ph][g][list.filter(x=>x[0]==g).findIndex(x=>x[1][0]==name)]||[];
+    return `<div class="card ex"${exDone?' style="opacity:.6"':""}><h3>${exDone?"✓ ":""}${esc(name)}</h3><div class="info"><span class="rbig">Rest ${fmtRest(rst)}</span> · ${sets.length} sets</div>${bodyMap(tmp[5])}${tempoBox(tmp[4])}${note?`<p class="exn">${esc(note)}</p>`:""}${hw?`<details class="hw"><summary>How: ${names.join(" · ")}</summary><ul class="how">${hw}</ul></details>`:""}${l?`<div class="last">Last time: ${esc(l)}${last["PR§"+name]?` <span class="pr">PR ${last["PR§"+name].w} kg × ${last["PR§"+name].r}</span>`:""}</div>`:""}${(()=>{const L=sets.map((t,si)=>[parseInt(t),last["§"+name+"|"+si]]).filter(x=>x[1]&&x[1].w&&!isNaN(x[0]));return L.length>=2&&L.every(([tr,ls])=>ls.r>=tr)?`<div class="hint">↑ You hit every rep last time – try +2.5 kg today</div>`:""})()}`+
      sets.map((t,si)=>{const s=d.sets[id+"|"+si]||{},ls=lastSet(name,si),tr=parseInt(t);return `<div class="set ${s.done?"done":""}" data-id="${esc(id)}" data-si="${si}" data-rest="${rst}" data-name="${esc(name)}" data-n="${sets.length}">
        <span class="tg"><b>Set ${si+1}</b>${esc(t)}</span>
        <input type="number" inputmode="decimal" step="0.5" placeholder="${ls&&ls.w!=null?ls.w:"kg"}" aria-label="Weight kg set ${si+1}" value="${s.w??""}" id="w-${ei}-${si}">
@@ -736,11 +813,11 @@ function renderPlan(){const m=$("pe").value,box=$("ped");
    ${ex.map((e,i)=>`<div class="exr" data-i="${i}"><input value="${esc(e[0])}" aria-label="Exercise"><input class="sx" value="${esc(e[1].join(", "))}" aria-label="Sets"><input type="number" value="${e[2]}" aria-label="Rest seconds"><input class="nt" value="${esc(e[3])}" aria-label="Note"><button class="x" aria-label="Delete exercise">×</button></div>`).join("")}
    <div class="row" style="margin-top:10px"><button class="b ghost" id="exadd">+ Add exercise</button><button class="b red" id="exsave">Save ${esc(pe.wo)}</button><button class="b ghost" id="wodel">Delete this workout</button><span class="note" id="exmsg"></span></div>
    <p class="note">Example sets: <b>15 warm-up, 12, 12, 10</b> = 4 sets. Your logged sets stay saved even if you rename things.</p></div>`;
-  const readEx=()=>[...box.querySelectorAll(".exr[data-i]")].map(el=>{const q=el.querySelectorAll("input");return [q[0].value.trim()||"Exercise",q[1].value.split(",").map(s=>s.trim()).filter(Boolean),parseInt(q[2].value)||60,q[3].value.trim()]});
+  const readEx=()=>[...box.querySelectorAll(".exr[data-i]")].map(el=>{const q=el.querySelectorAll("input"),o=ex[+el.dataset.i]||[];return [q[0].value.trim()||"Exercise",q[1].value.split(",").map(s=>s.trim()).filter(Boolean),parseInt(q[2].value)||60,q[3].value.trim(),o[4]||"squeeze at the hardest point",o[5]||[[],[]]]});
   const put=v=>{PLAN.program[pe.ph]=PLAN.program[pe.ph]||{};PLAN.program[pe.ph][pe.wo]=v};
   $("woph").onchange=e=>{pe.ph=e.target.value;renderPlan()};$("won").onchange=e=>{pe.wo=e.target.value;renderPlan()};
   $("woadd").onclick=()=>{const n=$("wonew").value.trim().toLowerCase();if(!n)return;for(const p of ["1","2"]){PLAN.program[p]=PLAN.program[p]||{};PLAN.program[p][n]=PLAN.program[p][n]||[]}pe.wo=n;savePlan();renderPlan()};
-  $("exadd").onclick=()=>{const v=readEx();v.push(["New exercise",["12","12","12"],60,""]);put(v);renderPlan()};
+  $("exadd").onclick=()=>{const v=readEx();v.push(["New exercise",["12","12","12"],60,"","squeeze at the hardest point",[[],[]]]);put(v);renderPlan()};
   box.querySelectorAll(".exr .x").forEach(b=>b.onclick=()=>{const v=readEx();v.splice(+b.closest(".exr").dataset.i,1);put(v);renderPlan()});
   $("exsave").onclick=()=>{put(readEx());savePlan();renderPlan();$("exmsg").textContent="Saved"};
   $("wodel").onclick=()=>{if($("wodel").dataset.ok!="1"){$("wodel").dataset.ok="1";$("wodel").textContent="Tap again to delete";return}for(const p of ["1","2"])if(PLAN.program[p])delete PLAN.program[p][pe.wo];for(const d of WEEK)if(PLAN.split[d]==pe.wo)PLAN.split[d]="";pe.wo=null;savePlan();renderPlan()};
@@ -787,9 +864,9 @@ last=lsGet("last")||{};
 initGym();render();
 setInterval(()=>{if(view=="today")renderToday()},60000);
 (async()=>{try{db=null}catch(e){db=null}
-  if(!db){$("sync").textContent="· saved on this device only";return}
+  if(!db){$("sync").textContent="· not saved – check your connection";return}
   $("sync").textContent="syncing…";
-  try{const s=await db.doc("meta/plan").get();if(s.exists){const r=s.data();if(!PLAN.at||(r.at||0)>=PLAN.at){PLAN=Object.assign(clone(DEF),clone(r));lsSet("plan",PLAN)}else db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}else if(PLAN.at)db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}catch(e){}
+  try{const s=await db.doc("meta/plan").get();if(s.exists){const r=s.data();if((r.v||0)<DEF.v){db.doc("meta/planOld").set(clone(r)).catch(()=>{});PLAN=Object.assign(clone(DEF),clone(r),{v:DEF.v,program:clone(DEF.program),split:clone(DEF.split),absDays:clone(DEF.absDays),at:Date.now()});db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}else if(!PLAN.at||(r.at||0)>=PLAN.at){PLAN=Object.assign(clone(DEF),clone(r))}else db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}else if(PLAN.at)db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}catch(e){}
   try{const s=await db.doc("meta/last").get();if(s.exists)last=Object.assign({},s.data(),last)}catch(e){}
   await Promise.all(lastN(14).map(x=>pull(ds(x))));
   $("sync").textContent="";initGym();render()})();
