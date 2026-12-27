@@ -1933,8 +1933,10 @@ async function renderClients(force){const box=$("clist");if(!box)return;const A=
   catch(e){box.innerHTML=`<p class="note">Couldn't load clients – check your connection.</p>`}
   CL.busy=false}
 function drawClients(){const box=$("clist"),days=lastDays(7);
-  if(!CL.rows.length){box.innerHTML=`<p>No one yet.</p><p class="note">Share this app with Anju (or anyone) as an <b>Editor</b>. When they open it they get their own Water + Food tracker, and they show up here.</p>`;return}
-  box.innerHTML=CL.rows.map(r=>{const nm=(CL.names&&CL.names[r.id]&&CL.names[r.id].name)||"Guest";const k=days[0];
+  if(!CL.rows.length){box.innerHTML=`<p>No one yet.</p><p class="note">Give Anju (or anyone) the app. When they sign in they get their own Water + Food tracker, and they show up here.</p>`;return}
+  const now=Date.now(),day=864e5,act1=CL.rows.filter(r=>r.seen&&now-r.seen<day).length,act7=CL.rows.filter(r=>r.seen&&now-r.seen<7*day).length;
+  const sum=`<div class="card" style="margin:10px 0"><div class="g2"><div><b>People using the app</b><div class="big" style="font-size:34px">${CL.rows.length}</div></div><div><b>Opened it</b><div class="note" style="font-size:16px">${act1} in the last 24 h · ${act7} in the last 7 days</div></div></div></div>`;
+  box.innerHTML=sum+CL.rows.slice().sort((a,b)=>(b.seen||0)-(a.seen||0)).map(r=>{const nm=(CL.names&&CL.names[r.id]&&CL.names[r.id].name)||"Guest";const k=days[0];
     const w=r.water[k]||0,f=r.food[k]||{k:0,p:0};const wAvg=Math.round(days.reduce((a,d)=>a+(r.water[d]||0),0)/7);
     const fDays=days.filter(d=>r.food[d]&&r.food[d].k),kAvg=fDays.length?Math.round(fDays.reduce((a,d)=>a+r.food[d].k,0)/fDays.length):0;
     return `<div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:22px">${esc(nm)}</h3><span class="note">${r.seen?"last opened "+new Date(r.seen).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</span></div>
