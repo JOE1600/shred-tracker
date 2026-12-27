@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-role="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -188,6 +188,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:480px){.mm{grid-template-columns:minmax(0,1fr)}.mm svg{max-height:220px}}
 </style>
 <style>
+/* who is using it: owner sees everything; a guest (or while loading) sees Water + Food only */
+html:not([data-role=owner]) nav button:not([data-v=water]):not([data-v=food]){display:none}
+html:not([data-role=owner]) #hweek{display:none}
+html:not([data-role=guest]) .guest-only{display:none}
+html[data-role=guest] #nextmeal{display:none}
+#gtgf input{width:100px}
+</style>
+<style>
 #mode{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--cffe1ee);border:1px solid var(--cffc9de);align-self:center}
 #mode button{min-height:38px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--c3b0d26);font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s}
 #mode button[aria-pressed=true]{background:linear-gradient(135deg,var(--cff3d8b),var(--cff7eb3));color:#fff;box-shadow:0 3px 10px rgba(var(--r255-61-139),.35)}
@@ -335,10 +343,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .wgr{display:flex;gap:8px;margin:6px 0}.wgi{width:calc(50% - 4px);max-height:170px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);padding:6px}
 @media(max-width:520px){.pex{grid-template-columns:minmax(0,1fr) 52px 74px 62px 36px}}
 </style>
+<style>#login{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(255,240,246,.96);padding:16px}
+#login .lbox{background:#fff;border-radius:22px;padding:22px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+#login label{display:block;margin-top:8px;font-weight:600}#login input{width:100%;margin-top:4px}</style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Shred tracker</h1><div id="mode" role="group" aria-label="App style"><button type="button" data-m="girl" aria-pressed="true">🎀 Girl</button><button type="button" data-m="boy" aria-pressed="false">🧢 Boy</button></div><div class="meta"><span id="hdate"></span> · <span id="hweek"></span> <span id="sync"></span></div></div>
+  <div class="top"><h1>Shred tracker</h1><div id="mode" role="group" aria-label="App style"><button type="button" data-m="girl" aria-pressed="true">🎀 Girl</button><button type="button" data-m="boy" aria-pressed="false">🧢 Boy</button></div><div class="meta"><span id="hdate"></span> · <span id="hweek"></span> <span id="sync"></span> <button type="button" id="signout" class="b ghost" hidden style="min-height:30px;padding:2px 10px;font-size:14px">Sign out</button></div></div>
   <nav role="tablist">
     <button role="tab" id="t-water" aria-selected="true" data-v="water">Water 💧</button>
     <button role="tab" id="t-today" aria-selected="false" data-v="today">Today</button>
@@ -347,6 +358,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button role="tab" id="t-food" aria-selected="false" data-v="food">Food</button>
     <button role="tab" id="t-prog" aria-selected="false" data-v="prog">Body</button>
     <button role="tab" id="t-plan" aria-selected="false" data-v="plan">Edit plan</button>
+    <button role="tab" id="t-clients" aria-selected="false" data-v="clients">Clients 👥</button>
   </nav>
 </header>
 <main>
@@ -418,6 +430,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </section>
 
 <section id="v-food" hidden>
+  <div class="card guest-only" id="gtg"><h2 style="font-size:26px">My daily goal</h2>
+    <form id="gtgf" class="row" style="margin-top:8px">
+      <label>Calories <input id="gk" type="number" inputmode="numeric" aria-label="Calories goal"></label>
+      <label>Protein g <input id="gp" type="number" inputmode="decimal" aria-label="Protein goal grams"></label>
+      <label>Carbs g <input id="gc" type="number" inputmode="decimal" aria-label="Carbs goal grams"></label>
+      <label>Fat g <input id="gf" type="number" inputmode="decimal" aria-label="Fat goal grams"></label>
+      <button class="b ghost" type="button" id="gcalc">Work out calories</button><button class="b red" type="submit">Save goal</button>
+    </form><p class="note" style="margin:6px 0 0">Not sure? Ask a dietitian or GP for your numbers. You can change these any time.</p></div>
   <div class="card" id="nextmeal" hidden></div>
   <div class="card" id="fsearch"><h2 style="font-size:26px">Add food</h2>
     <form id="fsf" class="row" style="margin-top:8px" role="search"><input id="fsq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search any food or brand" style="flex:3 1 220px" aria-label="Search food"><button class="b red" type="submit">Search</button></form>
@@ -438,6 +458,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </form>
   </div>
   <div class="card"><h2 style="font-size:26px">Eaten today</h2><div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Food</th><th>P</th><th>C</th><th>F</th><th>kcal</th><th></th></tr></thead><tbody id="flog"></tbody></table></div></div>
+</section>
+
+<section id="v-clients" hidden>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:26px">Clients</h2><button class="b ghost" id="crefresh">Refresh</button></div>
+    <p class="note" style="margin:2px 0 0">Only you (the owner) see this. Each person you share the app with gets their own Water + Food tracker – they can't see your workout, plan or each other.</p>
+    <div id="clist"></div></div>
 </section>
 
 <section id="v-prog" hidden>
@@ -551,6 +577,67 @@ const pdate=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 
 // ---------- storage ----------
 let db=null, cache={}, loaded={}, last={}, timers={}, PLAN=null;
+// ---------- accounts: OWNER = admin (full app) · invited GUEST = Water + Food only, with her own private data ----------
+// Owner data lives at days/, meta/, water/ (owner-only). A guest's data lives at clients/<her id>/… (she and the owner can read it).
+// ---------- PUBLIC site: real login with Supabase (owner = admin, everyone else = client: Water + Food) ----------
+// The anon key below is meant to be public (it's in every Supabase web app). Security comes from the
+// Row Level Security rules in supabase/setup.sql: people can only read/write their own rows; the owner can read clients.
+const SB_URL="https://vdvljjemmdrwmlzxbyms.supabase.co",SB_KEY="sb_publishable_jxNmi7HCDCbZYb4pObZtIQ_V5OuAkPs";
+const SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js";
+function sbLoad(){return new Promise((ok,no)=>{if(window.supabase&&window.supabase.createClient){ok();return}const s=document.createElement("script");s.src=SB_LIB;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function loginScreen(sb){return new Promise(done=>{
+  const o=document.createElement("div");o.id="login";
+  o.innerHTML=`<div class="lbox" role="dialog" aria-label="Sign in"><h2 style="margin:0 0 4px;font-size:30px">Shred tracker</h2><p class="note" style="margin:0 0 12px" id="lsub">Sign in to keep your water and food on every phone.</p>
+   <form id="lf"><label id="lnl" hidden>Your first name<input id="ln" autocomplete="given-name"></label>
+    <label>Email<input id="le" type="email" autocomplete="email" required></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button class="b red" style="width:100%;margin-top:10px" id="lgo">Sign in</button></form>
+   <p class="note" id="lmsg" role="status" style="min-height:1.4em"></p>
+   <div class="row" style="justify-content:space-between"><button class="b ghost" id="lsw" type="button">New here? Create an account</button><button class="b ghost" id="lfg" type="button">Forgot password</button></div></div>`;
+  document.body.appendChild(o);let mode="in";const $l=id=>document.getElementById(id),msg=t=>{$l("lmsg").textContent=t||""};
+  const setMode=m=>{mode=m;$l("lnl").hidden=m!="up";$l("lgo").textContent=m=="up"?"Create account":"Sign in";$l("lsw").textContent=m=="up"?"Have an account? Sign in":"New here? Create an account";$l("lp").autocomplete=m=="up"?"new-password":"current-password";msg("")};
+  $l("lsw").onclick=()=>setMode(mode=="up"?"in":"up");
+  $l("lfg").onclick=async()=>{const e=$l("le").value.trim();if(!e){msg("Type your email first, then tap Forgot password.");return}
+    const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});msg(error?"Couldn't send – check the email.":"Check your email for a link to set a new password.")};
+  $l("lf").onsubmit=async ev=>{ev.preventDefault();const e=$l("le").value.trim(),p=$l("lp").value;$l("lgo").disabled=true;msg(mode=="up"?"Creating your account…":"Signing in…");
+    try{if(mode=="up"){const{data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{name:$l("ln").value.trim()},emailRedirectTo:location.origin+location.pathname}});
+        if(error)throw error;if(data.session){o.remove();done(data.session);return}msg("Almost done – open the email we just sent and tap the link, then sign in here.");setMode("in")}
+      else{const{data,error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error;o.remove();done(data.session);return}}
+    catch(err){msg(/confirm/i.test(err.message||"")?"Please confirm your email first (check your inbox).":/invalid/i.test(err.message||"")?"Email or password is wrong.":(err.message||"Something went wrong – try again."))}
+    $l("lgo").disabled=false}})}
+function sbDocs(sb,uidOf){ // same shape as the Claude app's db: doc(path).get/set/delete, collection(path).get
+  const snap=(id,row)=>({id,exists:!!row,data:()=>row?row.data:undefined});
+  const doc=path=>{const[uid,p]=uidOf(path);return{
+    get:async()=>{const{data,error}=await sb.from("docs").select("data").eq("user_id",uid).eq("path",p).maybeSingle();if(error)throw error;return snap(p.split("/").pop(),data)},
+    set:async v=>{const{error}=await sb.from("docs").upsert({user_id:uid,path:p,data:v,updated_at:new Date().toISOString()});if(error)throw error},
+    delete:async()=>{const{error}=await sb.from("docs").delete().eq("user_id",uid).eq("path",p);if(error)throw error}}};
+  const collection=path=>({get:async()=>{const[uid,p]=uidOf(path);const{data,error}=await sb.from("docs").select("path,data").eq("user_id",uid).like("path",p+"/%");if(error)throw error;
+    const rows=(data||[]).filter(r=>!r.path.slice(p.length+1).includes("/"));return{docs:rows.map(r=>{const id=r.path.slice(p.length+1);return Object.assign(snap(id,r),{ref:doc(path+"/"+id)})})}}});
+  return{doc,collection}}
+window.__acct=(()=>{let pr=null;return ()=>pr||(pr=(async()=>{
+  const fail={owner:false,id:null,user:null,raw:null,db:null};
+  if(SB_URL.startsWith("__")){document.documentElement.dataset.role="owner";return Object.assign(fail,{owner:true})} // not set up yet: old device-only mode
+  try{await sbLoad()}catch(e){document.documentElement.dataset.role="guest";$("sync").textContent="· can't reach the sign-in service – check your internet";return fail}
+  const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let{data:{session}}=await sb.auth.getSession();if(!session)session=await loginScreen(sb);
+  const uid=session.user.id;
+  try{const was=localStorage.getItem("shred:uid");if(!was)localStorage.setItem("shred:uid",uid);else if(was!==uid){for(const k of Object.keys(localStorage))if(/^(shred|water):/.test(k)&&k!="shred:mode")localStorage.removeItem(k);localStorage.setItem("shred:uid",uid);location.reload();return new Promise(()=>{})}}catch(e){}
+  let prof=null;try{prof=(await sb.from("profiles").select("id,name,role").eq("id",uid).maybeSingle()).data}catch(e){}
+  const owner=!!(prof&&prof.role=="owner");
+  sb.rpc("touch_seen").then(()=>{},()=>{});
+  const mine=p=>[uid,p];
+  const db=sbDocs(sb,mine);
+  // owner's view of clients: "clients" lists client profiles; "clients/<id>/<path>" reads that client's rows
+  const raw={doc:p=>{const m=p.match(/^clients\/([^/]+)\/(.+)$/);return m?sbDocs(sb,()=>[m[1],m[2]]).doc(p):db.doc(p)},
+    collection:p=>p=="clients"?{get:async()=>{const{data}=await sb.from("profiles").select("id,last_seen").neq("id",uid).eq("role","client");
+      return{docs:(data||[]).map(r=>({id:r.id,exists:true,data:()=>({seen:r.last_seen?Date.parse(r.last_seen):0})}))}}}:db.collection(p)};
+  const user={profiles:async ids=>{const out={};if(!ids.length)return out;const{data}=await sb.from("profiles").select("id,name").in("id",ids);for(const r of data||[])out[r.id]={name:r.name||""};return out}};
+  const A={owner,id:uid,user,raw,db,sb,name:prof&&prof.name||"",email:session.user.email};
+  document.documentElement.dataset.role=owner?"owner":"guest";window.ACC=A;
+  const so=document.getElementById("signout");if(so){so.hidden=false;so.title="Signed in as "+(A.email||"");so.onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem("shred:uid")}catch(e){}location.reload()}}
+  return A})())})();
+
+const GUEST_T={p:80,c:200,f:60,k:kc(80,200,60),steps:8000};
 const LS="shred:";
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k)||"null")}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
@@ -1207,7 +1294,7 @@ $("tstop").onclick=stopTimer;
 try{const v=JSON.parse(sessionStorage.getItem("shredT")||"null");if(v&&v[0]>Date.now()-30000){tEnd=v[0];tTot=v[1];tLab=v[2];$("timer").hidden=false;tInt=setInterval(tick,250);tick()}}catch(e){}
 
 // ---------- food ----------
-function renderQA(){$("qa").innerHTML=PLAN.foods.map(([n,p,c,f],i)=>`<button data-i="${i}">${esc(n)}<small>P ${p} · C ${c} · F ${f} · ${kc(p,c,f)} kcal</small></button>`).join("")}
+function renderQA(){if(!PLAN.foods.length){$("qa").innerHTML=`<p class="note">Foods you add show up in <b>My foods</b> (under the search) for one-tap adding.</p>`;return}$("qa").innerHTML=PLAN.foods.map(([n,p,c,f],i)=>`<button data-i="${i}">${esc(n)}<small>P ${p} · C ${c} · F ${f} · ${kc(p,c,f)} kcal</small></button>`).join("")}
 $("qa").onclick=e=>{const b=e.target.closest("button");if(!b)return;const[n,p,c,f]=PLAN.foods[+b.dataset.i];addFood(n,p,c,f)};
 let toastT=null;
 function toast(msg,undo){$("toastT").textContent=msg;$("toast").hidden=false;$("toastU").hidden=!undo;$("toastU").onclick=()=>{undo&&undo();$("toast").hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true},5000)}
@@ -1216,7 +1303,7 @@ function addFood(n,p,c,f){const k=ds(today()),now=today(),L=day(k).food;L.push({
 $("fadd").onsubmit=e=>{e.preventDefault();const n=$("fn").value.trim();if(!n)return;const p=r1($("fp").value),c=r1($("fc").value),f=r1($("ff").value);addFood(n,p,c,f);
   if(!MYF.some(x=>x.n==n)){MYF.unshift({n,b:"",sv:"1 serving",g:null,p,c,f,k:kc(p,c,f),p1:null,c1:null,f1:null,k1:null,src:"Typed in"});saveMyf();renderMyf()}$("fadd").reset()};
 $("flog").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=ds(today());day(k).food.splice(+b.dataset.i,1);save(k);renderFood()};
-function renderFood(){const d=day(ds(today())),t=tot(d);renderQA();foodInit();
+function renderFood(){const d=day(ds(today())),t=tot(d);renderQA();foodInit();renderGoal();
   const y=today();y.setDate(y.getDate()-1);const yd=day(ds(y));$("yday").hidden=!(yd.food.length&&!d.food.length);
   $("yday").onclick=()=>{const k=ds(today()),now=today();yd.food.forEach(f=>day(k).food.push(Object.assign({},f,{tm:pad(now.getHours())+":"+pad(now.getMinutes())})));save(k);render();toast("Copied yesterday's food",()=>{day(k).food=[];save(k);render()})};
   const dm=dueMeal();$("nextmeal").hidden=!dm;if(dm){const f=PLAN.foods[dm[1]];$("nextmeal").innerHTML=`<div class="row" style="justify-content:space-between"><div><h2 style="font-size:24px">Time for: ${esc(f[0])}</h2><span class="note">${t12(dm[0][0])} · P ${f[1]} · C ${f[2]} · F ${f[3]}</span></div><button class="b red" id="nmb">Log it</button></div>`;$("nmb").onclick=()=>addFood(...f)}
@@ -1391,16 +1478,21 @@ let fInit=false;
 function foodInit(){renderMyf();loadMyf();if(fInit)return;fInit=true;
   $("fscan").hidden=IN_C||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   $("flabel").hidden=!IN_C;
-  $("fsq").placeholder="Search any food or brand – e.g. Helga's rye bread";
+  $("fsq").placeholder="Type a food – e.g. roti, momo, Big Mac, chicken breast";
   $("fsr").onclick=resClick;
   $("myf").onclick=e=>{const b=e.target.closest("[data-mi]");if(!b)return;const it=MYF[+b.dataset.mi];sheet(clone(it));$("fsearch").scrollIntoView({block:"start",behavior:"smooth"})};
-  $("fsf").onsubmit=async e=>{e.preventDefault();const q=$("fsq").value.trim();if(!q)return;
-    const mine=MYF.filter(x=>(x.n+" "+x.b).toLowerCase().includes(q.toLowerCase()));
-    $("fsr").onclick=resClick;$("fsr").innerHTML=`<p class="note">Searching…</p>`;fMsg("");
-    try{if(IN_C){fMsg("Claude is looking it up… (about 10–30 s)");const r=await cSearch(q);renderRes(mine.concat(r.items));
+  const online=async(q,base)=>{$("fsr").onclick=resClick;fMsg("");
+    try{if(IN_C){$("fsrc").textContent="Claude is looking it up online… (about 10–30 s)";const r=await cSearch(q);renderRes(base.concat(r.items));
         $("fsrc").innerHTML=(r.web?"Found on the web by Claude – check against your pack.":"From Claude's knowledge – check against your pack.")+(r.src.length?" Sources: "+r.src.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" "):"")}
-      else{const r=await offSearch(q);renderRes(mine.concat(r));fMsg(r.length?"From Open Food Facts, the free food database. Australian products first.":"")}}
-    catch(err){renderRes(mine);fMsg(err&&err.code=="none"?"Online lookup isn't available here – type it in below.":err&&err.code=="rate_limited"?"Too many lookups – wait a minute.":"Couldn't reach the food database – check your internet, or type it in.")}};
+      else{const r=await offSearch(q);renderRes(base.concat(r));fMsg(r.length?"From Open Food Facts, the free food database. Australian products first.":"")}}
+    catch(err){renderRes(base);fMsg(err&&err.code=="none"?"Online lookup isn't available here – type it in below.":err&&err.code=="rate_limited"?"Too many lookups – wait a minute.":"Couldn't reach the food database – check your internet, or type it in.")}};
+  const local=q=>{const ql=q.toLowerCase();const mine=MYF.filter(x=>(x.n+" "+x.b).toLowerCase().includes(ql));const seen=new Set(mine.map(x=>x.n));return mine.concat(fdbSearch(q,14).filter(x=>!seen.has(x.n)))};
+  const moreBtn=q=>{$("fsrc").innerHTML=`Instant list – typical values. Not the one? <button class="b ghost" id="fmore" type="button">🔎 Search online for more${IN_C?" (Claude)":""}</button>`;$("fmore").onclick=()=>online(q,RES.slice())};
+  let fdt=null;
+  $("fsq").oninput=()=>{clearTimeout(fdt);const q=$("fsq").value.trim();if(q.length<2){if(!FS){$("fsr").innerHTML="";fMsg("")}return}
+    fdt=setTimeout(()=>{FS=null;$("fsr").onclick=resClick;const L=local(q);renderRes(L);moreBtn(q)},180)};
+  $("fsf").onsubmit=async e=>{e.preventDefault();const q=$("fsq").value.trim();if(!q)return;FS=null;
+    const L=local(q);if(L.length){renderRes(L);moreBtn(q)}else{$("fsr").innerHTML=`<p class="note">Searching…</p>`;online(q,[])}};
   $("fmanual").onclick=()=>{$("fadd").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>$("fn").focus(),300)};
   $("flabelf").onchange=async()=>{const f=$("flabelf").files[0];$("flabelf").value="";if(!f)return;$("fsr").innerHTML=`<p class="note">Reading the label… (about 10–20 s)</p>`;fMsg("");
     try{const r=await cLabel(f);if(r.length)sheet(r[0]);else{$("fsr").innerHTML="";fMsg("Couldn't read that label – try a closer, flatter photo of the nutrition panel.")}}
@@ -1426,6 +1518,430 @@ async function scanOpen(){let o=$("scan");
     else{$("scm").textContent="Starting the camera…";await loadScript(ZX);const rd=new ZXingBrowser.BrowserMultiFormatReader();
       scCtl=await rd.decodeFromConstraints({video:{facingMode:"environment"}},v,(res)=>{if(res)scanGot(res.getText())});$("scm").textContent="Point the camera at the barcode on the pack. Hold still."}}
   catch(e){$("scm").textContent="The camera didn't start (blocked or not available). Type the barcode number instead."}}
+
+// ---------- built-in food list (instant, works offline) ----------
+// Typical values per serving: name|serving|grams|kcal|protein|carbs|fat. Packs vary – check the label when you can.
+const FDB_RAW=`Apple|1 medium|180|94|0.5|25|0.3
+Banana|1 medium|118|105|1.3|27|0.4
+Orange|1 medium|130|62|1.2|15|0.2
+Mandarin|1 medium|90|47|0.7|12|0.3
+Pear|1 medium|180|101|0.6|27|0.2
+Grapes|1 cup|150|104|1.1|27|0.2
+Strawberries|1 cup|150|48|1|12|0.5
+Blueberries|1 cup|150|86|1.1|22|0.5
+Raspberries|1 cup|125|65|1.5|15|0.8
+Watermelon|1 cup diced|150|46|0.9|11|0.2
+Rockmelon|1 cup diced|160|54|1.3|13|0.3
+Pineapple|1 cup chunks|165|82|0.9|22|0.2
+Mango|1 cup|165|99|1.4|25|0.6
+Kiwi fruit|1 fruit|75|46|0.8|11|0.4
+Peach|1 medium|150|59|1.4|14|0.4
+Nectarine|1 medium|140|62|1.5|15|0.5
+Plum|1 medium|66|30|0.5|8|0.2
+Cherries|1 cup|140|87|1.5|22|0.3
+Apricot|1 fruit|35|17|0.5|4|0.1
+Papaya|1 cup|145|62|0.7|16|0.4
+Pomegranate seeds|1/2 cup|87|72|1.5|16|1
+Dates (Medjool)|2 dates|48|133|0.9|36|0.1
+Sultanas|small box|40|120|1.2|30|0.2
+Dried apricots|5 pieces|35|84|1.2|22|0.2
+Avocado|1/2 avocado|75|120|1.5|6|11
+Lychee|10 fruit|100|66|0.8|17|0.4
+Guava|1 fruit|55|37|1.4|8|0.5
+Coconut (fresh)|1 piece 2x2 in|45|159|1.5|7|15
+Broccoli (cooked)|1 cup|156|55|3.7|11|0.6
+Carrot|1 medium|61|25|0.6|6|0.1
+Potato (boiled)|1 medium|170|147|3.1|34|0.2
+Sweet potato (baked)|1 medium|150|135|3|31|0.2
+Pumpkin (roasted)|1 cup|200|82|2|20|0.2
+Spinach (cooked)|1 cup|180|41|5.3|7|0.5
+Baby spinach (raw)|1 cup|30|7|0.9|1|0.1
+Lettuce|1 cup|50|8|0.6|1.5|0.1
+Tomato|1 medium|123|22|1.1|5|0.2
+Cucumber|1/2 cucumber|150|23|1|5|0.2
+Capsicum|1 medium|120|31|1.2|7|0.4
+Onion|1 medium|110|44|1.2|10|0.1
+Mushrooms (raw)|1 cup|70|15|2.2|2.3|0.2
+Zucchini (cooked)|1 cup|180|29|2|5|0.7
+Cauliflower (cooked)|1 cup|124|29|2.3|5|0.6
+Green beans (cooked)|1 cup|125|44|2.4|10|0.4
+Peas (frozen, cooked)|1/2 cup|80|62|4|11|0.2
+Corn cob|1 cob|100|96|3.4|21|1.5
+Corn kernels|1/2 cup|80|70|2.5|15|1
+Cabbage (raw)|1 cup|90|22|1.1|5|0.1
+Eggplant (cooked)|1 cup|100|35|0.8|9|0.2
+Okra / bhindi (cooked)|1 cup|160|35|3|7|0.3
+Beetroot (canned)|3 slices|60|26|0.6|5|0.1
+Garden salad (no dressing)|1 bowl|150|30|1.5|5|0.3
+Coleslaw (with dressing)|1/2 cup|90|130|1|10|9
+Egg (whole)|1 large|50|72|6.3|0.4|4.8
+Egg white|1 large|33|17|3.6|0.2|0.1
+Fried egg|1 egg|46|90|6.3|0.4|7
+Scrambled eggs|2 eggs|120|200|13|2|15
+Omelette (2 egg, plain)|1 omelette|120|190|13|1|15
+Chicken breast (grilled)|150 g cooked|150|248|46|0|5.4
+Chicken thigh (cooked, no skin)|150 g|150|270|36|0|14
+Chicken breast (raw)|100 g raw|100|120|23|0|2.6
+Roast chicken (with skin)|1 quarter|180|430|45|0|27
+Chicken drumstick (roasted)|1 drumstick|90|172|24|0|8
+Chicken mince (cooked)|100 g|100|190|25|0|10
+Tuna in springwater|95 g can|95|100|23|0|0.9
+Tuna in oil (drained)|95 g can|95|180|24|0|9
+Salmon fillet (cooked)|150 g|150|310|33|0|19
+Salmon (canned)|1/2 can|105|160|22|0|8
+Barramundi (cooked)|150 g|150|180|38|0|3
+White fish fillet (cooked)|150 g|150|160|34|0|2
+Prawns (cooked)|100 g|100|99|24|0.2|0.3
+Fish fingers|4 fingers|100|230|12|20|11
+Battered fish (takeaway)|1 piece|150|350|20|20|21
+Turkey breast (deli)|4 slices|60|60|11|1|1
+Ham (shaved)|4 slices|60|70|11|1|2.5
+Bacon (rasher, cooked)|2 rashers|40|160|11|0|13
+Sausage (pork, cooked)|1 thick|75|230|11|3|20
+Chicken sausage (cooked)|1 sausage|70|150|11|3|10
+Tofu (firm)|100 g|100|144|15|3|9
+Tempeh|100 g|100|192|20|8|11
+Paneer|100 g|100|296|20|3|23
+Paneer tikka|6 pieces|150|360|24|8|26
+Lentils (cooked)|1 cup|198|230|18|40|0.8
+Chickpeas (canned, drained)|1/2 cup|120|140|7|20|3
+Kidney beans (canned, drained)|1/2 cup|120|130|8|20|0.5
+Baked beans|1/2 can|210|170|9|27|0.6
+Edamame|1 cup|155|190|17|14|8
+Greek yoghurt (plain, full fat)|200 g|200|200|18|8|10
+Greek yoghurt (plain, low fat)|200 g|200|120|20|8|0.5
+Yoghurt (flavoured)|1 tub|170|160|7|25|3.5
+Chobani Fit / high-protein yoghurt|1 tub|170|110|15|8|0.3
+YoPRO yoghurt|1 tub|160|98|15|7|0.4
+Milk (full cream)|1 cup|250|160|8.5|12|8.5
+Milk (skim)|1 cup|250|90|9|13|0.3
+Milk (lite / reduced fat)|1 cup|250|120|9|13|3.5
+Soy milk|1 cup|250|110|8|8|4.5
+Almond milk (unsweetened)|1 cup|250|35|1|1|3
+Oat milk|1 cup|250|130|2.5|17|5
+Cheddar cheese|1 slice|21|85|5.2|0|7
+Cheese slice (processed)|1 slice|20|65|3.6|1|5
+Mozzarella (grated)|1/4 cup|28|85|6.3|0.6|6.3
+Feta|30 g|30|80|4.5|0.5|6.5
+Cottage cheese|1/2 cup|113|100|12|4|4.5
+Cream cheese|1 tbsp|15|50|0.9|0.6|5
+Butter|1 tsp|5|36|0|0|4
+Margarine / spread|1 tsp|5|30|0|0|3.4
+Cream (thickened)|1 tbsp|15|50|0.3|0.4|5.4
+Ice cream (vanilla)|1 scoop|70|140|2.4|16|7.5
+Whey protein isolate|1 scoop|30|110|25|1.5|0.5
+Whey protein (concentrate)|1 scoop|30|120|22|3|2
+Protein bar|1 bar|60|220|20|20|8
+White rice (cooked)|1 cup|186|242|4.4|53|0.4
+Basmati rice (cooked)|1 cup|163|210|4.4|46|0.5
+Brown rice (cooked)|1 cup|195|218|4.5|46|1.6
+Fried rice|1 cup|200|330|8|45|12
+Jasmine rice (cooked)|1 cup|186|240|4.3|53|0.4
+Microwave rice pouch|1 pouch|250|370|8|78|3
+Pasta (cooked)|1 cup|140|220|8|43|1.3
+Wholemeal pasta (cooked)|1 cup|140|175|7.5|37|0.8
+Spaghetti bolognese|1 plate|400|560|28|65|19
+Instant noodles (Maggi)|1 packet|73|330|7|46|13
+Egg noodles (cooked)|1 cup|160|220|7|40|3.3
+Rice noodles (cooked)|1 cup|175|190|3|42|0.4
+Couscous (cooked)|1 cup|157|176|6|36|0.3
+Quinoa (cooked)|1 cup|185|222|8|39|3.6
+Rolled oats (dry)|1/2 cup|40|150|5|26|3
+Porridge (oats with milk)|1 bowl|250|260|11|36|8
+Weet-Bix|2 biscuits|30|107|3.6|20|0.4
+Corn flakes|1 cup|30|113|2|25|0.2
+Nutri-Grain|1 cup|30|115|5|23|0.3
+Muesli (toasted)|1/2 cup|55|240|5|33|9
+Granola|1/2 cup|60|270|6|38|10
+White bread|1 slice|36|90|3|17|1
+Wholemeal bread|1 slice|38|90|4|15|1.2
+Multigrain bread|1 slice|40|100|4|16|1.6
+Sourdough bread|1 slice|50|125|4.5|25|0.6
+Rye bread|1 slice|45|105|3.5|19|1
+Toast with butter|1 slice|41|126|3|17|5
+Bread roll|1 roll|60|160|5.5|30|1.6
+Wrap / tortilla|1 wrap|64|190|5.5|32|4.5
+Pita bread|1 pita|60|165|5.5|33|0.7
+English muffin|1 muffin|67|155|6|30|1.2
+Bagel|1 bagel|95|260|10|51|1.5
+Crumpet|1 crumpet|50|95|3|20|0.3
+Croissant|1 croissant|60|250|5|26|14
+Raisin toast|1 slice|45|130|3.5|24|2
+Banana bread|1 slice|90|310|5|45|12
+Muffin (blueberry, cafe)|1 muffin|130|450|6|60|20
+Pancakes|2 pancakes|150|340|9|50|11
+Rice cakes|2 cakes|20|76|1.6|16|0.6
+Crackers (Sao / Jatz)|4 crackers|25|120|2.5|16|5
+Peanut butter|1 tbsp|20|120|5|3|10
+Nutella|1 tbsp|19|100|1|11|5.7
+Vegemite|1 tsp|5|9|1.3|0.5|0
+Jam|1 tbsp|20|50|0|12.5|0
+Honey|1 tsp|7|21|0|5.7|0
+Maple syrup|1 tbsp|20|52|0|13|0
+Sugar|1 tsp|4|16|0|4|0
+Olive oil|1 tbsp|14|120|0|0|14
+Vegetable oil|1 tbsp|14|120|0|0|14
+Ghee|1 tsp|5|45|0|0|5
+Mayonnaise|1 tbsp|15|95|0.1|1|10
+Tomato sauce (ketchup)|1 tbsp|15|17|0.2|4|0
+BBQ sauce|1 tbsp|17|30|0.2|7|0.1
+Sweet chilli sauce|1 tbsp|18|40|0.1|9.5|0.1
+Soy sauce|1 tbsp|16|9|1.3|1|0
+Hummus|2 tbsp|30|80|2.3|4|6
+Guacamole|2 tbsp|30|50|0.6|2.6|4.5
+Salad dressing (Italian)|1 tbsp|15|35|0|1.5|3
+Almonds|30 g handful|30|175|6.3|2|15
+Cashews|30 g handful|30|170|5|8|13.5
+Peanuts|30 g handful|30|175|7.5|3|15
+Walnuts|30 g handful|30|196|4.5|1|19.5
+Mixed nuts|30 g handful|30|180|5|5|16
+Trail mix|1/4 cup|40|190|5|18|12
+Chia seeds|1 tbsp|12|58|2|5|3.7
+Potato chips|1 small bag|45|240|3|24|15
+Popcorn (salted)|1 bag|25|120|2|15|6
+Pretzels|1 small bag|30|115|3|24|1
+Corn chips|1 handful|30|150|2|18|8
+Tim Tam (original)|1 biscuit|18|95|0.9|12|5
+Arnott's Scotch Finger|1 biscuit|18|90|1.1|12|4
+Arnott's Shapes|1/4 box|25|125|2|17|5
+Chocolate (milk)|4 squares|25|135|2|15|7.5
+Dairy Milk bar|1 bar 50 g|50|265|3.8|29|14.5
+KitKat|4 finger|45|230|3|28|12
+Mars bar|1 bar|53|235|2.2|36|9
+Snickers|1 bar|50|245|4.5|30|12
+Freddo frog|1 frog|12|64|0.9|7|3.6
+Lollies (gummies)|small bag|40|135|2.5|32|0
+Muesli bar|1 bar|31|130|2|21|4.5
+Donut (glazed)|1 donut|60|250|3.5|30|13
+Cookie (choc chip, large)|1 cookie|60|290|3|37|14
+Brownie|1 piece|60|260|3|33|13
+Cheesecake|1 slice|110|390|7|30|27
+Chocolate cake|1 slice|95|370|4|50|17
+Lamington|1 lamington|60|200|2|30|8
+Anzac biscuit|1 biscuit|20|95|1|13|4.5
+Vanilla slice|1 slice|110|330|4|40|17
+Apple pie (slice)|1 slice|125|300|3|43|14
+Gulab jamun|2 pieces|80|300|4|45|12
+Rasgulla|2 pieces|100|186|4|38|2
+Jalebi|3 pieces|60|270|1.5|40|12
+Kheer (rice pudding)|1 bowl|150|210|6|30|7
+Ladoo (besan)|1 ladoo|40|185|3.5|20|10
+Barfi|1 piece|40|170|4|22|7
+Coke|375 ml can|375|160|0|40|0
+Coke No Sugar / Diet|375 ml can|375|1|0|0|0
+Sprite / lemonade|375 ml can|375|150|0|38|0
+Orange juice|1 glass|250|110|1.7|25|0.5
+Apple juice|1 glass|250|115|0.3|28|0.3
+Iced coffee (Farmers Union)|600 ml|600|420|20|60|11
+Iced tea (bottled)|500 ml|500|140|0|35|0
+Red Bull|250 ml can|250|113|0|28|0
+Mother / Monster energy|500 ml can|500|230|0|57|0
+Sports drink (Powerade)|600 ml|600|160|0|38|0
+Coconut water|1 glass|250|48|0.5|11|0.5
+Flat white (full cream)|regular|240|130|7|10|7
+Flat white (skim)|regular|240|70|7|10|0.3
+Cappuccino (full cream)|regular|240|110|6|9|6
+Latte (full cream)|regular|300|160|8|13|8.5
+Latte (oat milk)|regular|300|150|2.5|20|6.5
+Long black|regular|240|5|0.3|0.5|0
+Hot chocolate|regular|300|240|9|30|9
+Chai latte|regular|300|200|7|30|6
+Masala chai (milk, sugar)|1 cup|200|110|3.5|16|3.5
+Tea with milk (no sugar)|1 cup|250|20|1|1.5|1
+Smoothie (banana + milk)|1 glass|350|280|11|50|5
+Mango lassi|1 glass|300|270|8|45|7
+Sweet lassi|1 glass|300|230|8|38|6
+Buttermilk / chaas|1 glass|250|60|3.5|6|2
+Beer (full strength)|375 ml|375|150|1.5|11|0
+Wine (red)|1 glass|150|125|0.1|4|0
+Wine (white)|1 glass|150|120|0.1|4|0
+Cider|375 ml|375|170|0|20|0
+Big Mac (McDonald's)|1 burger|212|505|26|41|26
+Quarter Pounder (McDonald's)|1 burger|200|520|30|40|26
+Cheeseburger (McDonald's)|1 burger|115|300|16|31|12
+McChicken (McDonald's)|1 burger|170|420|16|44|20
+Chicken McNuggets (McDonald's)|6 pieces|100|260|15|15|15
+Fries small (McDonald's)|small|80|230|3|30|11
+Fries medium (McDonald's)|medium|115|330|4|42|16
+Fries large (McDonald's)|large|155|440|5.5|57|21
+Hash brown (McDonald's)|1 hash brown|55|145|1.5|15|9
+Bacon & egg McMuffin|1 muffin|140|340|20|28|16
+Sausage & egg McMuffin|1 muffin|165|440|24|28|26
+Hotcakes (McDonald's)|3 hotcakes + syrup|220|520|9|90|13
+McFlurry Oreo|regular|210|380|8|55|13
+Sundae (McDonald's)|1 sundae|160|280|6|46|8
+Zinger burger (KFC)|1 burger|210|500|27|45|23
+Original Recipe chicken (KFC)|1 piece|120|290|25|8|17
+Popcorn chicken (KFC)|regular|110|330|18|20|20
+Chips regular (KFC)|regular|115|300|4|38|14
+Whopper (Hungry Jack's)|1 burger|270|650|29|50|37
+Subway 6-inch chicken teriyaki|6 inch|260|360|27|50|5
+Subway 6-inch veggie delite|6 inch|210|240|9|44|3
+Subway footlong chicken|footlong|520|720|54|100|10
+Guzman burrito (chicken)|1 burrito|450|800|45|90|28
+Burrito bowl (chicken)|1 bowl|450|620|42|60|22
+Pizza (supreme)|1 slice|110|280|12|30|12
+Pizza (margherita)|1 slice|100|250|10|30|10
+Pizza (pepperoni)|1 slice|105|290|12|29|14
+Garlic bread|2 slices|60|210|5|26|10
+Meat pie (beef)|1 pie|175|450|15|35|28
+Chicken pie|1 pie|175|420|16|36|23
+Sausage roll|1 roll|130|380|10|30|25
+Pasty|1 pasty|200|440|11|45|23
+Fish and chips|1 serve|400|900|35|85|45
+Hot chips (takeaway)|1 serve|200|520|6|65|26
+Potato wedges + sour cream|1 serve|250|500|8|55|27
+Chicken schnitzel|1 schnitzel|200|460|42|25|21
+Chicken parmigiana|1 parma|350|780|60|35|43
+Chicken wrap|1 wrap|250|480|30|45|19
+Chicken Caesar salad|1 bowl|300|470|35|15|30
+Sushi roll (chicken / tuna)|1 hand roll|110|200|7|35|3
+Sushi (salmon nigiri)|2 pieces|70|120|6|18|2.5
+Poke bowl (salmon)|1 bowl|450|620|30|70|22
+Pad Thai (chicken)|1 plate|400|650|30|75|24
+Thai green curry (chicken) + rice|1 plate|450|700|30|70|32
+Chicken stir-fry + rice|1 plate|450|600|35|75|15
+Honey chicken + rice|1 plate|450|820|30|110|28
+Sweet and sour pork + rice|1 plate|450|800|25|115|25
+Dumplings (pork, steamed)|6 dumplings|180|330|15|36|13
+Spring roll|1 roll|60|150|3|15|9
+Laksa (chicken)|1 bowl|600|750|35|55|42
+Pho (beef)|1 bowl|650|450|30|60|8
+Ramen (pork)|1 bowl|600|700|30|75|28
+Burger (cafe, chicken)|1 burger|300|650|35|55|30
+Hamburger (cafe, beef)|1 burger|300|700|35|45|40
+Steak sandwich|1 sandwich|300|650|38|50|30
+Ham & cheese toastie|1 toastie|160|420|20|35|21
+BLT sandwich|1 sandwich|200|440|18|38|23
+Chicken salad sandwich|1 sandwich|220|420|25|40|17
+Egg & lettuce sandwich|1 sandwich|200|380|15|38|18
+Bacon & egg roll|1 roll|200|480|25|35|26
+Smashed avo on toast|1 serve|220|420|12|35|26
+Eggs benedict|1 serve|300|650|25|35|45
+Big breakfast (cafe)|1 plate|500|1000|50|60|60
+Acai bowl|1 bowl|350|450|6|80|12
+Caesar wrap|1 wrap|230|500|22|40|28
+Dal (lentil curry)|1 bowl|200|230|12|30|7
+Dal makhani|1 bowl|200|330|12|30|18
+Dal bhat (dal + rice)|1 plate|450|550|18|95|9
+Chana masala|1 bowl|200|290|11|38|11
+Rajma (kidney bean curry)|1 bowl|200|260|11|36|8
+Palak paneer|1 bowl|200|340|15|12|26
+Paneer butter masala|1 bowl|200|440|16|15|36
+Shahi paneer|1 bowl|200|430|15|16|35
+Matar paneer|1 bowl|200|320|14|18|22
+Butter chicken|1 bowl|250|490|32|14|34
+Chicken tikka masala|1 bowl|250|430|33|14|27
+Chicken curry (homestyle)|1 bowl|250|380|32|10|24
+Chicken korma|1 bowl|250|500|30|16|35
+Tandoori chicken|2 pieces|200|330|45|5|14
+Chicken tikka (dry)|6 pieces|150|240|35|4|9
+Chicken biryani|1 plate|350|620|28|80|20
+Veg biryani|1 plate|350|520|11|85|15
+Egg curry|2 eggs + gravy|250|330|16|12|24
+Fish curry|1 bowl|250|330|28|10|20
+Aloo gobi|1 bowl|200|200|5|25|9
+Aloo sabzi|1 bowl|200|220|4|30|10
+Bhindi masala|1 bowl|150|170|4|15|11
+Baingan bharta|1 bowl|200|190|4|16|12
+Mixed veg curry|1 bowl|200|190|5|20|10
+Sambar|1 bowl|200|150|7|22|4
+Kadhi|1 bowl|200|190|6|15|11
+Roti / chapati|1 roti|40|120|3.5|20|3
+Roti with ghee|1 roti|45|150|3.5|20|6.5
+Paratha (plain)|1 paratha|80|260|5|36|10
+Aloo paratha|1 paratha|130|330|7|45|14
+Naan (plain)|1 naan|90|260|8|45|5
+Garlic naan|1 naan|100|300|8|48|8
+Butter naan|1 naan|100|320|8|46|11
+Puri|2 puri|50|200|3|22|11
+Bhatura|1 bhatura|80|280|6|35|13
+Chole bhature|1 plate|350|750|20|90|34
+Dosa (plain)|1 dosa|85|170|4|30|4
+Masala dosa|1 dosa|200|390|8|55|15
+Idli|2 idli|80|116|4|24|0.5
+Vada (medu)|2 vada|80|260|8|24|15
+Upma|1 bowl|200|260|6|38|9
+Poha|1 bowl|200|270|5|45|8
+Khichdi|1 bowl|250|300|11|50|6
+Jeera rice|1 cup|180|280|5|50|6
+Pulao|1 cup|180|300|6|48|9
+Raita|1/2 cup|120|70|4|6|3
+Samosa|1 samosa|100|260|5|30|14
+Pakora (veg)|5 pieces|100|300|7|28|18
+Pani puri|6 puri|120|200|4|32|6
+Pav bhaji|1 plate|350|600|14|75|27
+Vada pav|1 piece|150|300|7|40|13
+Momo (chicken, steamed)|10 momo|300|450|28|50|14
+Momo (veg, steamed)|10 momo|300|380|12|58|11
+Momo (fried)|10 momo|300|600|25|55|30
+Chow mein (chicken)|1 plate|350|550|25|65|20
+Sel roti|1 piece|60|230|3|32|10
+Aloo achar (Nepali potato salad)|1 bowl|150|180|3|25|8
+Chicken sekuwa|1 serve|150|300|35|4|16
+Thukpa (chicken)|1 bowl|500|400|25|50|10
+Saag (greens, cooked)|1 bowl|150|110|4|8|7
+Gundruk soup|1 bowl|250|60|3|8|2
+Beaten rice / chiura|1 cup|60|210|4|46|0.5
+Spaghetti (plain, cooked)|1 cup|140|220|8|43|1.3
+Mac and cheese|1 cup|200|380|15|40|17
+Lasagne (beef)|1 slice|300|480|28|40|22
+Chicken soup|1 bowl|300|180|15|15|6
+Pumpkin soup|1 bowl|300|200|4|25|9
+Minestrone soup|1 bowl|300|170|7|25|4
+Roast vegetables|1 cup|200|190|4|28|7
+Mashed potato|1 cup|210|240|4|35|9
+Chicken and rice (meal prep)|1 container|400|560|50|65|8
+Overnight oats|1 jar|300|380|16|55|11
+Protein shake (whey + milk)|1 shake|280|280|33|14|9
+Protein shake (whey + water)|1 shake|300|115|25|2|1`;
+const FDB=FDB_RAW.trim().split("\n").map(l=>{const[n,sv,g,k,p,c,f]=l.split("|");const G=+g,K=+k,P=+p,C=+c,F=+f;
+  return {n,b:"",sv,g:G,k:K,p:P,c:C,f:F,p1:r1(P*100/G),c1:r1(C*100/G),f1:r1(F*100/G),k1:Math.round(K*100/G),src:"Built-in list – typical values"}});
+const FSYN={chapati:"roti",chappati:"roti",capsicum:"capsicum pepper",maccas:"mcdonalds",mcdonald:"mcdonalds",lassi:"lassi",curd:"yoghurt",yogurt:"yoghurt",dahi:"yoghurt",momos:"momo",chips:"chips",fries:"fries",softdrink:"coke",cola:"coke",prawn:"prawns",chickpea:"chickpeas",chana:"chana chickpeas",rajmah:"rajma",bhat:"rice",bhaat:"rice",chiya:"chai",tea:"tea chai",noodle:"noodles",egg:"egg eggs",eggs:"egg eggs"};
+function fdbSearch(q,n){const words=norm(q).split(" ").filter(w=>w.length>1).map(w=>FSYN[w]||w);if(!words.length)return [];
+  const sc=it=>{const t=norm(it.n+" "+it.sv);let s=0,all=true;for(const w of words){const alts=w.split(" ");const hit=alts.some(a=>t.includes(a));if(hit){s+=10;if(alts.some(a=>new RegExp("\\b"+a).test(t)))s+=4;if(t.startsWith(alts[0]))s+=3}else all=false}return all?s+50:s};
+  return FDB.map(it=>[sc(it),it]).filter(x=>x[0]>=10).sort((a,b)=>b[0]-a[0]||a[1].n.length-b[1].n.length).slice(0,n||14).map(x=>clone(x[1]))}
+
+// ---------- guest: my daily goal (Food tab) ----------
+function renderGoal(){const el=$("gtg");if(!el)return;const g=PLAN.targets;
+  for(const[k,id]of[["k","gk"],["p","gp"],["c","gc"],["f","gf"]]){const i=$(id);if(document.activeElement!==i)i.value=g[k]||""}}
+$("gtgf").onsubmit=e=>{e.preventDefault();const v=id=>Math.max(0,parseFloat($(id).value)||0);
+  PLAN.targets.p=v("gp");PLAN.targets.c=v("gc");PLAN.targets.f=v("gf");
+  const typed=v("gk"),fromMacros=kc(PLAN.targets.p,PLAN.targets.c,PLAN.targets.f);PLAN.targets.k=typed||fromMacros;
+  savePlan();toast("Goal saved")};
+$("gcalc").onclick=()=>{const p=parseFloat($("gp").value)||0,c=parseFloat($("gc").value)||0,f=parseFloat($("gf").value)||0;$("gk").value=kc(p,c,f)};
+
+// ---------- owner only: Clients (people you've shared the app with) ----------
+let CL={busy:false,at:0,rows:[]};
+const lastDays=n=>{const a=[];for(let i=0;i<n;i++){const d=today();d.setDate(d.getDate()-i);a.push(ds(d))}return a};
+async function renderClients(force){const box=$("clist");if(!box)return;const A=window.ACC;
+  if(!A||!A.owner||!A.raw){box.innerHTML=`<p class="note">Only the owner can see this.</p>`;return}
+  if(CL.busy)return;if(!force&&CL.rows.length&&Date.now()-CL.at<60000){drawClients();return}
+  CL.busy=true;box.innerHTML=`<p class="note">Loading…</p>`;
+  try{const q=await A.raw.collection("clients").get();const ids=q.docs.map(x=>x.id??(x.ref&&x.ref.id)).filter(Boolean);
+    const days=lastDays(7);
+    CL.rows=await Promise.all(ids.map(async id=>{const pf="clients/"+id+"/";const r={id,goal:4000,water:{},food:{},kgoal:null,pgoal:null,seen:0};
+      try{const s=q.docs.find(x=>(x.id??(x.ref&&x.ref.id))==id);r.seen=(s&&s.data().seen)||0}catch(e){}
+      try{const s=await A.raw.doc(pf+"meta/water").get();if(s.exists)r.goal=+s.data().goal||4000}catch(e){}
+      try{const s=await A.raw.doc(pf+"meta/plan").get();if(s.exists){const t=s.data().targets||{};r.kgoal=t.k;r.pgoal=t.p}}catch(e){}
+      await Promise.all(days.map(async k=>{
+        try{const s=await A.raw.doc(pf+"water/"+k).get();if(s.exists)r.water[k]=(s.data().list||[]).reduce((a,x)=>a+(+x.ml||0),0)}catch(e){}
+        try{const s=await A.raw.doc(pf+"days/"+k).get();if(s.exists)r.food[k]=tot(Object.assign(blank(),s.data()))}catch(e){}}));
+      return r}));
+    CL.at=Date.now();try{const ps=A.user&&A.user.profiles?await A.user.profiles(ids):{};CL.names=ps||{}}catch(e){CL.names={}}
+    drawClients()}
+  catch(e){box.innerHTML=`<p class="note">Couldn't load clients – check your connection.</p>`}
+  CL.busy=false}
+function drawClients(){const box=$("clist"),days=lastDays(7);
+  if(!CL.rows.length){box.innerHTML=`<p>No one yet.</p><p class="note">Share this app with Anju (or anyone) as an <b>Editor</b>. When they open it they get their own Water + Food tracker, and they show up here.</p>`;return}
+  box.innerHTML=CL.rows.map(r=>{const nm=(CL.names&&CL.names[r.id]&&CL.names[r.id].name)||"Guest";const k=days[0];
+    const w=r.water[k]||0,f=r.food[k]||{k:0,p:0};const wAvg=Math.round(days.reduce((a,d)=>a+(r.water[d]||0),0)/7);
+    const fDays=days.filter(d=>r.food[d]&&r.food[d].k),kAvg=fDays.length?Math.round(fDays.reduce((a,d)=>a+r.food[d].k,0)/fDays.length):0;
+    return `<div class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:22px">${esc(nm)}</h3><span class="note">${r.seen?"last opened "+new Date(r.seen).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</span></div>
+      <div class="g2" style="margin-top:8px"><div><b>Water today</b><div class="big" style="font-size:34px">${(w/1000).toFixed(1)} L</div><span class="note">goal ${(r.goal/1000).toFixed(1)} L · 7-day average ${(wAvg/1000).toFixed(1)} L</span></div>
+      <div><b>Food today</b><div class="big" style="font-size:34px">${(f.k||0).toLocaleString()} kcal</div><span class="note">${Math.round(f.p||0)} g protein${r.kgoal?` · goal ${Number(r.kgoal).toLocaleString()} kcal, ${r.pgoal} g protein`:""}${kAvg?` · average ${kAvg.toLocaleString()} kcal on days logged`:""}</span></div></div>
+      <div class="note" style="margin-top:6px">Last 7 days water: ${days.slice().reverse().map(d=>((r.water[d]||0)/1000).toFixed(1)).join(" · ")} L</div></div>`}).join("")}
+$("crefresh").onclick=()=>renderClients(true);
 
 // ---------- my plans: add a plan from a PDF / photo / text, keep several, switch ----------
 // Nothing here changes the plan in use until the person taps "Start using it".
@@ -1551,15 +2067,17 @@ async function fillWger(){for(const el of document.querySelectorAll("[data-wg]")
 
 // ---------- tabs & boot ----------
 let view="water";
-function show(v){view=v;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.v==v);for(const s of ["water","today","book","gym","food","prog","plan"])$("v-"+s).hidden=s!=v;render();if(v=="water")document.dispatchEvent(new Event("wshow"))}
+function show(v){view=v;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.v==v);for(const s of ["water","today","book","gym","food","prog","plan","clients"])$("v-"+s).hidden=s!=v;render();if(v=="water")document.dispatchEvent(new Event("wshow"))}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 function render(){$("hdate").textContent=today().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"});$("hweek").textContent=week()<=PLAN.weeks?`Week ${week()} of ${PLAN.weeks} · Phase ${phase()}`:"Plan finished";
-  if(view=="today")renderToday();if(view=="book"){if(!$("bph").dataset.set){$("bph").value=phase();$("bph").dataset.set=1}renderBook()}if(view=="gym")renderGym();if(view=="food")renderFood();if(view=="prog")renderProg();if(view=="plan")renderPlan()}
+  if(view=="today")renderToday();if(view=="book"){if(!$("bph").dataset.set){$("bph").value=phase();$("bph").dataset.set=1}renderBook()}if(view=="gym")renderGym();if(view=="food")renderFood();if(view=="prog")renderProg();if(view=="plan")renderPlan();if(view=="clients")renderClients()}
 last=lsGet("last")||{};
 initGym();render();
 setInterval(()=>{if(view=="today")renderToday()},60000);
-(async()=>{try{db=null}catch(e){db=null}
-  if(!db){$("sync").textContent="· saved on this device";return}
+(async()=>{let A=null;try{A=await window.__acct()}catch(e){}db=A?A.db:null;
+  if(A&&!A.owner){PLAN=Object.assign(clone(DEF),{foods:[],sched:{},targets:clone(GUEST_T),guest:1});if(view!="water"&&view!="food")show("water")}
+  render();
+  if(!db){$("sync").textContent=A&&!A.owner?"· not saved – sign in again":"· not saved – check your connection";return}
   $("sync").textContent="syncing…";
   try{const s=await db.doc("meta/plan").get();if(s.exists){const r=s.data();if((r.v||0)<DEF.v){db.doc("meta/planOld").set(clone(r)).catch(()=>{});PLAN=Object.assign(clone(DEF),clone(r),{v:DEF.v,program:clone(DEF.program),split:clone(DEF.split),absDays:clone(DEF.absDays),at:Date.now()});db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}else if(!PLAN.at||(r.at||0)>=PLAN.at){PLAN=Object.assign(clone(DEF),clone(r))}else db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}else if(PLAN.at)db.doc("meta/plan").set(clone(PLAN)).catch(()=>{})}catch(e){}
   try{const s=await db.doc("meta/last").get();if(s.exists)last=Object.assign({},s.data(),last)}catch(e){}
@@ -1759,7 +2277,7 @@ render();requestAnimationFrame(()=>intro());
 requestAnimationFrame(loop);
 setInterval(()=>{if(visible())render()},60000);
 // account sync
-(async()=>{try{db=null}catch(e){db=null}
+(async()=>{try{const A=await window.__acct?.();db=A?A.db:null}catch(e){db=null}
   if(!db){$("wsync").textContent="Saved on this device only";return}
   try{const s=await db.doc("meta/water").get();if(s.exists){const v=s.data();if(!S.at||(v.at||0)>=S.at){S=Object.assign(S,v);lsSet("settings",S)}}else if(S.at)saveS()}catch(e){}
   const keys=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);keys.push(ds(d))}
