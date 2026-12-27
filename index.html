@@ -301,6 +301,23 @@ html[data-role=guest] #nextmeal{display:none}
 #v-water .wk7 div{background:var(--cffd0e2);border-radius:10px 10px 4px 4px;transition:height .6s}
 #v-water .wk7 div.hit{background:linear-gradient(180deg,var(--cff3d8b),var(--cff9cc6))}
 #v-water .wk7l{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;font-size:13px;text-align:center;color:var(--mut)}
+#v-water .wcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+#v-water .wcats::-webkit-scrollbar{display:none}
+#v-water .wcats button{min-width:0;padding:4px 2px;text-align:center;min-height:74px;border-radius:18px;border:1px solid var(--cffc9de);background:#fff;color:var(--ink);font:700 13px Nunito,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 12px rgba(var(--r255-61-139),.08)}
+#v-water .wcats button b{font-size:26px;line-height:1}
+#v-water .wcats button[aria-pressed=true]{background:linear-gradient(135deg,var(--cff3d8b),var(--cff7eb3));color:#fff;border-color:transparent}
+#v-water .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
+#v-water .dgrid button{min-height:92px;border-radius:18px;border:1px solid var(--cffc9de);background:#fff;color:var(--ink);font:700 14px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;transition:transform .15s}
+#v-water .dgrid button b{font-size:30px;line-height:1}
+#v-water .dgrid button small{font-weight:600;font-size:12px;color:var(--mut)}
+#v-water .dgrid button[aria-pressed=true]{outline:3px solid var(--cff3d8b);outline-offset:-2px;background:var(--cfff5f9)}
+#v-water .dnow{display:flex;align-items:center;gap:10px;background:var(--cfff5f9);border:1px solid var(--cffc9de);border-radius:18px;padding:8px 12px;margin:6px 0 10px}
+#v-water .dnow b.ic{font-size:30px}
+#v-water .dnow .t{flex:1;font-weight:800}
+#v-water .dnow .t small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+#v-water .wq{font-weight:800;margin:12px 0 2px}
+#v-water select{min-height:44px;border-radius:12px;border:1px solid var(--cffc9de);background:#fff;font:600 16px Nunito,system-ui,sans-serif;padding:0 8px}
+#v-water .remrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 #v-water .wnote{font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){#v-water .limb,#v-water .eye,#wwalker svg{animation:none!important}.wpop,.wconf,.wheart,.wbbl,.wring,.wgulp{display:none}#v-water .wbar div,#v-water .wk7 div{transition:none}}
 </style>
@@ -394,19 +411,29 @@ html[data-role=guest] #nextmeal{display:none}
         <div class="amt"><span class="bigw" id="wamt">0</span><span style="font-size:22px;font-weight:800">/ <span id="wgoalT">4</span> L</span></div>
         <div class="wbar"><div id="wbar" style="width:0"></div></div>
         <div class="pace" id="wpace"></div>
-        <div class="chips" id="wkinds" role="group" aria-label="Drink"></div>
-        <div class="wrow"><input id="wdq" type="search" autocomplete="off" placeholder="Find any drink – oat milk, mango lassi, Coke, protein shake…" style="flex:1 1 100%" aria-label="Find a drink"></div>
-        <div class="chips" id="wdres" role="group" aria-label="Drink results"></div>
-        <div class="wnote" id="wdinfo" style="margin:2px 0 6px"></div>
+        <div class="wq">1 · What are you drinking?</div>
+        <div class="chips" id="wkinds" role="group" aria-label="Favourite drinks"></div>
+        <div class="wcats" id="wcats" role="group" aria-label="Drink types"></div>
+        <div class="wrow"><input id="wdq" type="search" autocomplete="off" placeholder="🔎 Search 130+ drinks – oat milk, lassi, Coke…" style="flex:1 1 100%" aria-label="Search drinks"></div>
+        <div class="dgrid" id="wdres" role="group" aria-label="Drinks"></div>
+        <div class="dnow" id="wdinfo" aria-live="polite"></div>
+        <div class="wq">2 · How much?</div>
         <div class="sizes" id="wsizes"></div>
         <div id="wpend" class="wrow wmt" hidden><span class="pace" style="flex:1 1 100%">Hold the buddy under the jug to fill them 👆</span><button class="wbtn main" id="wauto" type="button">Pour it in for me</button><button class="wbtn" id="wcancel" type="button">Cancel</button></div>
         <form id="wcust" class="wrow wmt"><input id="wml" type="number" inputmode="numeric" placeholder="Other amount (ml)" style="flex:1 1 140px" aria-label="Amount in ml"><button class="wbtn main">Drink</button></form>
-        <div class="wrow wmt"><button class="wbtn" id="wundo" type="button">Undo last</button><button class="wbtn" id="wics" type="button">Sip reminders</button><span class="wnote" id="wicsm"></span></div>
+        <div class="wrow wmt"><button class="wbtn" id="wundo" type="button">Undo last</button><button class="wbtn" id="wremgo" type="button">⏰ Reminders</button></div>
       </div>
     </div>
   </div>
   <div class="wgrid">
     <div class="wcard"><h2>Today's drinks</h2><ul class="wlog" id="wlog"></ul></div>
+    <div class="wcard" id="wrem"><h2>⏰ Drink reminders</h2>
+      <p class="wnote" style="margin:0 0 6px">Get a nudge to sip through the day.</p>
+      <div class="remrow"><label for="wrf">From</label><select id="wrf"></select><label for="wrt">to</label><select id="wrt"></select><label for="wre">every</label><select id="wre"><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="30">30 min</option></select></div>
+      <div class="remrow"><button class="wbtn main" id="wics" type="button">📅 Add reminders to my phone</button></div>
+      <p class="wnote" id="wicsm" style="margin:0">Works even when the app is closed. iPhone: open the file and tap <b>Add All</b>. Android: open it with Google Calendar and tap <b>Save</b>.</p>
+      <div class="remrow" style="margin-top:12px"><button class="wbtn" id="wnot" type="button">🔔 Also remind me while the app is open</button></div>
+      <p class="wnote" id="wnotm" style="margin:0"></p></div>
     <div class="wcard"><h2>Last 7 days</h2><div class="wk7" id="wk7"></div><div class="wk7l" id="wk7l"></div>
       <form id="wset" class="wrow wmt"><label for="wgoal" class="wnote">Daily goal (L)</label><input id="wgoal" type="number" step="0.25" min="0.5" style="width:90px"><label for="wnm" class="wnote">Name</label><input id="wnm" placeholder="Your name" style="flex:1 1 100px"><button class="wbtn">Save</button></form>
       <p class="wnote" id="wsync"></p></div>
@@ -2463,19 +2490,36 @@ const dKcal=(d,ml)=>Math.round((d.p*4+d.c*4+d.f*9)*ml/100);
 const DSYN={milk:"milk latte",coke:"cola",pepsi:"cola",sprite:"lemonade",fanta:"orange soft",redbull:"energy","red bull":"energy",monster:"energy",gatorade:"sports",powerade:"sports",oj:"orange juice",chaas:"buttermilk",shake:"shake milkshake smoothie",protein:"protein",boba:"bubble",chai:"chai",juice:"juice",soup:"soup broth"};
 function dSearch(q){q=q.trim().toLowerCase();if(!q)return [];const words=(DSYN[q]||q).split(/\s+/);
   return DRINKS.map(d=>{const n=d.n.toLowerCase();let sc=0;if(n.startsWith(q))sc+=5;if(n.includes(q))sc+=3;for(const w of words)if(n.includes(w))sc+=1;return [sc,d]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1])}
+const DCATS=[["fav","⭐","Favourites"],["water","💧","Water"],["hot","☕","Tea & coffee"],["milk","🥛","Milk"],["juice","🧃","Juice"],["shakes","🥤","Shakes & smoothies"],["indian","🥭","Indian"],["soft","🫧","Soft & energy"],["other","🍲","Soups"]];
+function dCat(n){if(/Rooh Afza|lassi|chaas|Badam|Rose milk|Thandai|Nimbu|Jaljeera|Aam panna|Kokum|Bael|Frooti|Maaza|Thums|Limca|chai|Sugarcane|haldi/i.test(n))return "indian";
+  if(/tea|coffee|latte|espresso|cappuccino|mocha|frappe|flat white|cold brew|Hot chocolate|kombucha/i.test(n))return "hot";
+  if(/shake|smoothie|Up&Go|yoghurt|Yakult|kefir/i.test(n))return "shakes";
+  if(/milk/i.test(n))return "milk";
+  if(/juice|nectar|Fresh lemonade|cordial|lychee/i.test(n))return "juice";
+  if(/cola|soft drink|ginger|tonic|root beer|energy|sports|vitamin/i.test(n))return "soft";
+  if(/broth|soup/i.test(n))return "other";return "water"}
+DRINKS.forEach(d=>d.cat=dCat(d.n));
 
 // ---------- UI ----------
-function chips(){const rec=(S.recent||[]).filter(n=>dFind(n)&&!KINDS.some(z=>z[0]==n));
+let dcat="fav";
+function favList(){const rec=(S.recent||[]).filter(n=>dFind(n));return [...new Set(KINDS.map(z=>z[0]).concat(rec))].map(n=>dFind(n)).filter(Boolean)}
+function chips(){const rec=(S.recent||[]).filter(n=>dFind(n)&&!KINDS.some(z=>z[0]==n)).slice(0,4);
   const all=KINDS.concat(rec.map(n=>[n,dFind(n).i]));if(!all.some(z=>z[0]==kind)&&dFind(kind))all.push([kind,dFind(kind).i]);
-  $("wkinds").innerHTML=all.map(([n,i])=>`<button type="button" aria-pressed="${n==kind}" data-k="${esc(n)}">${i} ${esc(n)}</button>`).join("");dinfo()}
-function dinfo(){const d=dFind(kind);if(!d){$("wdinfo").textContent="";return}const k=dKcal(d,250);
-  $("wdinfo").textContent=k?`${d.n}: about ${k} kcal per 250 ml (${Math.round(d.p*2.5)} g protein) – also added to Food`:`${d.n}: no calories`}
-function pick(n){kind=n;if(!KINDS.some(z=>z[0]==n)){S.recent=[n].concat((S.recent||[]).filter(x=>x!=n)).slice(0,6);saveS()}chips()}
+  $("wkinds").innerHTML=all.map(([n,i])=>`<button type="button" aria-pressed="${n==kind}" data-k="${esc(n)}">${i} ${esc(n)}</button>`).join("");
+  $("wcats").innerHTML=DCATS.filter(c=>c[0]!="fav").map(([c,i,l])=>`<button type="button" data-c="${c}" aria-pressed="${dcat==c}"><b>${i}</b>${l}</button>`).join("");
+  grid();dinfo()}
+function grid(){const q=$("wdq").value.trim();let L;
+  if(q)L=dSearch(q);else if(dcat=="fav"){$("wdres").innerHTML="";return}else L=DRINKS.filter(d=>d.cat==dcat);
+  $("wdres").innerHTML=L.map(d=>{const k=dKcal(d,250);return `<button type="button" data-k="${esc(d.n)}" aria-pressed="${(QUICK[kind]||kind)==d.n}"><b>${d.i}</b>${esc(d.n)}<small>${k?k+" kcal / glass":"0 kcal"}</small></button>`}).join("")||`<p class="wnote">Not in the list – pick the closest one.</p>`}
+function dinfo(){const d=dFind(kind)||{n:kind,i:"💧",p:0,c:0,f:0},k=dKcal(d,250);
+  $("wdinfo").innerHTML=`<b class="ic">${d.i}</b><span class="t">${esc(d.n)}<small>${k?`${k} kcal per glass (250 ml) · ${Math.round(d.p*2.5)} g protein · goes into Food too`:"No calories – pure hydration 💧"}</small></span>`;
+  $("wsizes").innerHTML=SIZES.map(([ml,l])=>{const kk=dKcal(d,ml);return `<button type="button" data-ml="${ml}">${ml>=1000?ml/1000+" L":ml+" ml"}<small>${kk?kk+" kcal":l}</small></button>`}).join("")}
+function pick(n){kind=n;if(!KINDS.some(z=>z[0]==n)){S.recent=[n].concat((S.recent||[]).filter(x=>x!=n)).slice(0,8);saveS()}chips()}
 chips();
 $("wkinds").onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;chips()};
-$("wdq").oninput=()=>{const r=dSearch($("wdq").value);$("wdres").innerHTML=r.map(d=>{const k=dKcal(d,250);return `<button type="button" data-k="${esc(d.n)}">${d.i} ${esc(d.n)} <small style="opacity:.7">${k?k+" kcal/250 ml":"0 kcal"}</small></button>`}).join("")||($("wdq").value.trim()?`<span class="wnote">Not in the list – pick the closest one, or choose Water/Juice/Milk above.</span>`:"")};
-$("wdres").onclick=e=>{const b=e.target.closest("button");if(!b)return;pick(b.dataset.k);$("wdq").value="";$("wdres").innerHTML="";say(`${b.dataset.k} – pick a size 💧`)};
-$("wsizes").innerHTML=SIZES.map(([ml,l])=>`<button type="button" data-ml="${ml}">${ml>=1000?ml/1000+" L":ml+" ml"}<small>${l}</small></button>`).join("");
+$("wcats").onclick=e=>{const b=e.target.closest("button");if(!b)return;dcat=dcat==b.dataset.c?"fav":b.dataset.c;$("wdq").value="";chips()};
+$("wdq").oninput=()=>{grid()};
+$("wdres").onclick=e=>{const b=e.target.closest("button");if(!b)return;pick(b.dataset.k);$("wdq").value="";dcat="fav";chips();say(`${b.dataset.k} – now pick how much 💧`);$("wsizes").scrollIntoView({behavior:"smooth",block:"center"})};
 $("wsizes").onclick=e=>{const b=e.target.closest("button");if(b)start(+b.dataset.ml,kind)};
 $("wcust").onsubmit=e=>{e.preventDefault();const v=parseInt($("wml").value);if(v>0&&v<=3000){start(v,kind);$("wml").value=""}};
 $("wauto").onclick=()=>{if(pend){auto=true;held=false;say("Here I come! 🏃‍♀️")}};$("wcancel").onclick=cancel;
@@ -2495,12 +2539,33 @@ function render(){const k=tk(),t=total(k),g=S.goal,f=t/g;
   $("wk7").innerHTML=days.map(d=>{const v=total(ds(d));return `<div class="${v>=g?"hit":""}" style="height:${Math.max(3,v/mx*100)}%" title="${v} ml"></div>`}).join("");
   $("wk7l").innerHTML=days.map(d=>`<span>${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}<br>${(total(ds(d))/1000).toFixed(1)} L</span>`).join("");
   if(document.activeElement!==$("wgoal"))$("wgoal").value=+(g/1000).toFixed(2);if(document.activeElement!==$("wnm"))$("wnm").value=S.name||""}
-$("wics").onclick=async()=>{const m=$("wicsm");try{const d={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar"}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};if(!d){m.textContent="Open on claude.ai to download";return}
-  const st=new Date(),f=h=>ds(st).replace(/-/g,"")+"T"+pad(h)+"0000",stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Water buddy//EN","X-WR-CALNAME:Water buddy"];
-  [8,10,12,14,16,18,20].forEach(h=>L.push("BEGIN:VEVENT","UID:water-"+h+"-"+Date.now()+"@wb","DTSTAMP:"+stamp,"DTSTART:"+f(h),"DTEND:"+ds(st).replace(/-/g,"")+"T"+pad(h)+"1000","RRULE:FREQ=DAILY","SUMMARY:Sip time 💧 fill your water buddy","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Sip time","TRIGGER:-PT0M","END:VALARM","END:VEVENT"));
-  L.push("END:VCALENDAR");await d.save({filename:"water-reminders.ics",data:L.join("\r\n")});m.textContent="Open it and tap Add All"}catch(e){m.textContent="Not saved – try again"}};
-
+// ---------- reminders ----------
+const hl=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return (H%12||12)+(M?":"+pad(M):"")+(H<12?" am":" pm")};
+function remOpts(){const R=S.rem||{};$("wrf").innerHTML=[5,6,7,8,9,10,11,12].map(h=>`<option value="${h}">${hl(h)}</option>`).join("");$("wrt").innerHTML=[17,18,19,20,21,22,23].map(h=>`<option value="${h}">${hl(h)}</option>`).join("");
+  $("wrf").value=R.from||8;$("wrt").value=R.to||21;$("wre").value=R.every||60;notLabel()}
+function remSave(){S.rem=Object.assign(S.rem||{},{from:+$("wrf").value,to:+$("wrt").value,every:+$("wre").value});saveS()}
+for(const id of ["wrf","wrt","wre"])$(id).onchange=remSave;
+function remTimes(){const R=S.rem||{},f=R.from||8,t=R.to||21,e=(R.every||60)/60,L=[];for(let h=f;h<=t+1e-9;h+=e)L.push(h);return L}
+$("wremgo").onclick=()=>$("wrem").scrollIntoView({behavior:"smooth",block:"center"});
+$("wics").onclick=async()=>{const m=$("wicsm");remSave();try{const d={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar"}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};if(!d){m.textContent="Can't save the file here – open the app in Safari or Chrome";return}
+  const st=new Date(),day0=ds(st).replace(/-/g,""),stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return pad(H)+pad(M)+"00"},hm2=h=>hm(h+5/60);
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Water buddy//EN","X-WR-CALNAME:Water buddy","CALSCALE:GREGORIAN"];
+  remTimes().forEach((h,i)=>L.push("BEGIN:VEVENT","UID:water-"+i+"-"+Date.now()+"@wb","DTSTAMP:"+stamp,"DTSTART:"+day0+"T"+hm(h),"DTEND:"+day0+"T"+hm2(h),"RRULE:FREQ=DAILY","SUMMARY:💧 Sip time – fill your water buddy","TRANSP:TRANSPARENT","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:💧 Time for a glass of water","TRIGGER:-PT0M","END:VALARM","END:VEVENT"));
+  L.push("END:VCALENDAR");await d.save({filename:"water-reminders.ics",data:L.join("\r\n")});
+  m.innerHTML=`✅ ${remTimes().length} reminders a day, ${hl(remTimes()[0])} to ${hl(remTimes().slice(-1)[0])}. iPhone: open the file and tap <b>Add All</b>. Android: open it with Google Calendar and tap <b>Save</b>. To stop: delete the "Water buddy" events.`}catch(e){m.textContent="Not saved – try again"}};
+// while the app is open: a notification when it's time
+const canN="Notification" in window;
+function notLabel(){const on=(S.rem||{}).on&&canN&&Notification.permission=="granted";$("wnot").textContent=on?"🔔 On – tap to turn off":"🔔 Also remind me while the app is open";$("wnot").setAttribute("aria-pressed",on);
+  $("wnotm").textContent=!canN?"This browser can't show notifications. On iPhone, add the app to your Home Screen first (Share → Add to Home Screen).":on?`I'll nudge you every ${(S.rem.every||60)>=60?((S.rem.every||60)/60)+" h":S.rem.every+" min"} between ${hl(S.rem.from||8)} and ${hl(S.rem.to||21)} if you haven't had a drink.`:""}
+$("wnot").onclick=async()=>{if(!canN){notLabel();return}S.rem=S.rem||{};if(S.rem.on){S.rem.on=false;saveS();notLabel();return}
+  let p=Notification.permission;if(p!="granted")try{p=await Notification.requestPermission()}catch(e){}
+  if(p=="granted"){S.rem.on=true;remSave();notLabel();nudge("🔔 Reminders on – I'll let you know when it's sip time 💧",true)}else{$("wnotm").textContent="Notifications are blocked. Turn them on for this site in your browser settings, then try again."}};
+let lastNudge=0;
+async function nudge(body,force){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,icon:"icon.png",badge:"icon.png",tag:"water"};if(r&&r.showNotification)await r.showNotification("Water buddy 💧",o);else new Notification("Water buddy 💧",o)}catch(e){}if(!force)say("Sip time! 💧")}
+setInterval(()=>{const R=S.rem||{};if(!R.on||!canN||Notification.permission!="granted")return;const now=new Date(),h=now.getHours()+now.getMinutes()/60;if(h<(R.from||8)||h>(R.to||21)+.01)return;
+  const ev=(R.every||60)*60000,L=day(tk()).list,lastD=L.length?L[L.length-1].t:0;if(Date.now()-lastD<ev||Date.now()-lastNudge<ev)return;lastNudge=Date.now();
+  const t=total(tk()),g=S.goal;nudge(`You're at ${(t/1000).toFixed(1)} of ${(g/1000).toFixed(1)} L today. Time for a glass!`)},60000);
+remOpts();
 // start empty, then fill up to today's amount slowly
 function place(){const s=sizes();y=s.floor;x=Math.max(0,s.w/2-75)}
 function intro(){if(booted||!visible())return;booted=true;place();level=0;render();const f=levelT;if(f>0&&!reduce){rate=Math.max(.15,f/2.6);W.dataset.fx="glow";setTimeout(()=>{W.dataset.fx="";rate=.35;for(let i=0;i<20;i++)addBubble(true);if(f>=1){confetti(40);say("Already full today 👑")}else say(rnd(["Welcome back 💕","Let's keep sipping 💧","Hi gorgeous 💖"]))},2600)}}
@@ -2517,7 +2582,7 @@ setInterval(()=>{if(visible())render()},60000);
 // account sync
 (async()=>{try{const A=await window.__acct?.();db=A?A.db:null}catch(e){db=null}
   if(!db){$("wsync").textContent="Saved on this device only";return}
-  try{const s=await db.doc("meta/water").get();if(s.exists){const v=s.data();if(!S.at||(v.at||0)>=S.at){S=Object.assign(S,v);lsSet("settings",S)}}else if(S.at)saveS()}catch(e){}
+  try{const s=await db.doc("meta/water").get();if(s.exists){const v=s.data();if(!S.at||(v.at||0)>=S.at){S=Object.assign(S,v);lsSet("settings",S);remOpts()}}else if(S.at)saveS()}catch(e){}
   const keys=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);keys.push(ds(d))}
   await Promise.all(keys.map(async k=>{try{const s=await db.doc("water/"+k).get();const loc=lsGet("d:"+k);if(s.exists){const v=s.data();if(!loc||(v.at||0)>=(loc.at||0)){D[k]=JSON.parse(JSON.stringify(v));lsSet("d:"+k,D[k])}else{D[k]=loc;save(k)}}else if(loc&&loc.list&&loc.list.length){D[k]=loc;save(k)}}catch(e){}}));
   render()})();
