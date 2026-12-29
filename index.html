@@ -202,6 +202,10 @@ html[data-role=guest] #nextmeal{display:none}
 .dstrip button.rest{opacity:.45;border-top-color:transparent}.dstrip button.tod{box-shadow:0 0 0 3px var(--red)}
 .dstrip button.on{background:var(--gc);color:#fff;border-color:var(--gc)}.dstrip button.on em{color:#fff}
 .dstrip.big button{min-height:92px}.dstrip.big b{font-size:20px}.dstrip.big small{font-size:13px;white-space:normal;line-height:1.15;text-align:center}
+.ovr{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px 8px 8px 10px;border-left:6px solid var(--gc);border-radius:10px;margin:6px 0;background:var(--pan)}
+.ovr .od{font-size:20px}.ovr .on2{display:flex;flex-direction:column;min-width:0}.ovr .on2 span{font-weight:700;font-size:17px}.ovr .on2 small{font-size:13px}
+.ovr .ob{display:flex;gap:6px}.ovr .ob .b{min-height:40px;padding:0 12px}.ovr.rest{opacity:.5}.ovr.tod{box-shadow:0 0 0 2px var(--red)}
+@media(max-width:480px){.ovr{grid-template-columns:38px 1fr auto;gap:6px;padding:6px}.ovr .od{font-size:16px}.ovr .on2 span{font-size:15px}.ovr .on2 small{font-size:11.5px}.ovr .ob{gap:4px}.ovr .ob .b{padding:0 9px;min-height:38px;font-size:14px}}
 .dstrip.sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0}
 @media(max-width:420px){.dstrip.big b{font-size:16px}.dstrip.big small{font-size:11px}}
 .gpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -884,18 +888,27 @@ function tempoBox(t){if(!t)return "";const two=/2 s stretch/i.test(t);
   <div class="tw">Hold = <b>${esc(t)}</b></div></div>`}
 function estMin(list){let sec=480;for(const [,e] of list){for(const t of e[1]){const each=/each (arm|leg)/i.test(t)?2:1;const r=parseInt(t)||10;sec+=Math.min(90,r*5)*each+e[2]}}return Math.round(sec/60)}
 // ---------- whole plan view ----------
-function renderBook(){const ph=$("bph").value,prog=PLAN.program[ph]||{};
+let BK=null;// open workout on My plan (null = overview of all days)
+function bookCard(days,w,ex){return `<div class="card" id="bk-${esc(w)}"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">${esc(days)} · ${esc(w)}</h2>${w!="abs"?`<button class="b red" data-go="${esc(w)}">▶ Start ${esc(days.split(" + ")[0])}</button>`:""}</div>`+
+    (ex.length?ex.map(e=>`<div class="bk"><div><h4>${esc(e[0])}</h4><span class="note">${e[1].length} sets${e[3]?" · "+esc(e[3]):""}</span>${e[4]?`<span class="note"> · Tempo 3-1-1, hold = ${esc(e[4])}</span>`:""}</div><ol>${e[1].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div class="rs">${fmtRest(e[2])}<br><span class="note">rest</span></div>${e[5]?`<div style="grid-column:1/-1">${bodyMap(e[5])}</div>`:""}${howTo(e)?`<ul class="how" style="grid-column:1/-1">${howTo(e)}</ul>`:""}</div>`).join(""):`<p class="note">No exercises yet.</p>`)+`</div>`}
+function renderBook(){const ph=$("bph").value,prog=PLAN.program[ph]||{},t=dayKey();
   const order=[];WEEK.forEach(d=>{const w=PLAN.split[d];if(w&&!order.some(o=>o[1]==w))order.push([WEEK.filter(x=>PLAN.split[x]==w).join(" + "),w])});
   Object.keys(prog).forEach(w=>{if(!order.some(o=>o[1]==w))order.push([w=="abs"?"Abs on "+(PLAN.absDays[ph]||[]).join(", "):"Not on a day",w])});
   const rest=WEEK.filter(d=>!PLAN.split[d]);
-  let n=0;
-  $("book").innerHTML=order.map(([days,w])=>{const ex=prog[w]||[];n+=ex.length;
-    return `<div class="card" id="bk-${esc(w)}" style="scroll-margin-top:84px"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">${esc(days)} · ${esc(w)}</h2>${w!="abs"?`<button class="b red" data-go="${esc(w)}">▶ Start ${esc(days.split(" + ")[0])}</button>`:""}</div>`+
-    (ex.length?ex.map(e=>`<div class="bk"><div><h4>${esc(e[0])}</h4><span class="note">${e[1].length} sets${e[3]?" · "+esc(e[3]):""}</span>${e[4]?`<span class="note"> · Tempo 3-1-1, hold = ${esc(e[4])}</span>`:""}</div><ol>${e[1].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div class="rs">${fmtRest(e[2])}<br><span class="note">rest</span></div>${e[5]?`<div style="grid-column:1/-1">${bodyMap(e[5])}</div>`:""}${howTo(e)?`<ul class="how" style="grid-column:1/-1">${howTo(e)}</ul>`:""}</div>`).join(""):`<p class="note">No exercises yet.</p>`)+`</div>`}).join("")+
-    `<div class="card"><h2 style="font-size:28px">Cardio</h2>${PLAN.cardio.map(c=>`<p style="margin:6px 0"><b>Weeks ${c[0]}–${c[1]}:</b> ${esc(c[2])}</p>`).join("")}</div>`;
   $("bsum").textContent=`${order.length} workouts · rest days: ${rest.join(", ")||"none"}`;
-  $("bdays").innerHTML=dayStrip(null,d=>d==dayKey()?"Today":"");
-  $("book").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{$("wph").value=ph;$("wday").value=b.dataset.go;gymPicked=true;GV.day=dayFor(b.dataset.go);GV.mode="do";show("gym")});}
+  if(BK&&!prog[BK])BK=null;
+  if(BK){const o=order.find(x=>x[1]==BK);$("bdays").hidden=false;$("bdays").innerHTML=dayStrip(BK==PLAN.split[GV.bday]?GV.bday:dayFor(BK),d=>d==t?"Today":"");
+    $("book").innerHTML=`<div class="row" style="margin:0 0 10px"><button class="b ghost" id="bkback">← All days</button></div>`+bookCard(o[0],BK,prog[BK]||[]);
+    $("bkback").onclick=()=>{BK=null;renderBook();scrollTo({top:0,behavior:"smooth"})}}
+  else{$("bdays").hidden=true;
+    const row=(lab,w,sub,cls)=>{const ex=prog[w]||[];
+      return `<div class="ovr ${cls||""}" style="--gc:${w?gCol(w):"transparent"}"><b class="od">${lab}</b><div class="on2"><span>${w?esc(gCap(w)):"Rest day"}</span><small class="note">${w?`${ex.length} exercises · about ${estMin(ex.map(e=>[w,e]))} min${sub?" · "+sub:""}`:"Recover, eat well, get your steps"}</small></div>${w?`<div class="ob"><button class="b ghost" data-view="${esc(w)}" data-day="${esc(lab)}">View</button>${w!="abs"?`<button class="b red" data-go="${esc(w)}" data-day="${esc(lab)}">▶ Start</button>`:""}</div>`:""}</div>`};
+    $("book").innerHTML=`<div class="card"><h2 style="font-size:26px;margin-bottom:8px">Your week</h2>`+
+      WEEK.map(d=>{const w=PLAN.split[d]||"";const ab=(PLAN.absDays[ph]||[]).includes(d)&&prog.abs?"+ abs":"";return row(d,w,[d==t?"Today":"",ab].filter(Boolean).join(" · "),(d==t?"tod ":"")+(w?"":"rest"))}).join("")+
+      order.filter(([,w])=>!WEEK.some(d=>PLAN.split[d]==w)).map(([lab,w])=>row(w=="abs"?"Abs":"Any",w,lab)).join("")+`</div>`+
+      `<div class="card"><h2 style="font-size:24px">Cardio</h2>${PLAN.cardio.map(c=>`<p style="margin:6px 0"><b>Weeks ${c[0]}–${c[1]}:</b> ${esc(c[2])}</p>`).join("")}</div>`}
+  $("book").querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{BK=b.dataset.view;GV.bday=b.dataset.day;renderBook();scrollTo({top:0,behavior:"smooth"})});
+  $("book").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const dd=WEEK.includes(b.dataset.day)?b.dataset.day:dayFor(b.dataset.go);$("wph").value=ph;$("wday").value=b.dataset.go;gymPicked=true;GV.day=dd;GV.mode="do";show("gym")});}
 $("bph").onchange=renderBook;
 
 // ---------- coach: how-to guides, swaps, rep feedback ----------
@@ -2168,7 +2181,7 @@ $("gpick").onclick=e=>stripClick(e,openWorkout);
 $("gxtra").onclick=e=>{const b=e.target.closest("button[data-w]");if(b)openWorkout(b.dataset.w,"")};
 $("gdays").onclick=e=>stripClick(e,openWorkout);
 $("wnext").onclick=e=>{const b=e.target.closest("button[data-w]");if(b)openWorkout(b.dataset.w,b.dataset.day)};
-$("bdays").onclick=e=>stripClick(e,(w,d)=>{const c=$("bk-"+w);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})});
+$("bdays").onclick=e=>stripClick(e,(w,d)=>{BK=w;GV.bday=d;renderBook();scrollTo({top:0,behavior:"smooth"})});
 $("ggrid").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;GV.sel=b.dataset.k;renderCal()};
 $("gprev").onclick=()=>{GV.m=new Date(GV.m.getFullYear(),GV.m.getMonth()-1,1);renderCal()};
 $("gnext").onclick=()=>{GV.m=new Date(GV.m.getFullYear(),GV.m.getMonth()+1,1);renderCal()};
