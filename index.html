@@ -196,6 +196,14 @@ html[data-role=guest] #nextmeal{display:none}
 #gtgf input{width:100px}
 </style>
 <style>
+.dstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dstrip button{min-height:54px;border-radius:10px;border:2px solid var(--line);border-top:6px solid var(--gc);background:var(--pan);color:var(--ink);font-family:inherit;cursor:pointer;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.dstrip b{font-size:16px}.dstrip small{font-size:11px;opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dstrip em{font-style:normal;font-size:11px;font-weight:700;color:var(--red)}
+.dstrip button.rest{opacity:.45;border-top-color:transparent}.dstrip button.tod{box-shadow:0 0 0 3px var(--red)}
+.dstrip button.on{background:var(--gc);color:#fff;border-color:var(--gc)}.dstrip button.on em{color:#fff}
+.dstrip.big button{min-height:92px}.dstrip.big b{font-size:20px}.dstrip.big small{font-size:13px;white-space:normal;line-height:1.15;text-align:center}
+.dstrip.sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0}
+@media(max-width:420px){.dstrip.big b{font-size:16px}.dstrip.big small{font-size:11px}}
 .gpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .gpick button{min-height:64px;border-radius:14px;border:2px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;font-family:inherit;font-weight:700;font-size:18px;cursor:pointer;text-align:left;padding:8px 12px;border-left:8px solid var(--gc)}
 .gpick button small{display:block;font-weight:500;font-size:13px;opacity:.75}
@@ -458,13 +466,14 @@ html[data-role=guest] #nextmeal{display:none}
 </section>
 
 <section id="v-book" hidden>
+  <div class="dstrip sticky" id="bdays" aria-label="Jump to a day"></div>
   <div class="card row"><label for="bph">Phase</label><select id="bph"><option value="1">Phase 1</option><option value="2">Phase 2</option></select><span class="note" id="bsum"></span></div>
   <div id="book"></div>
 </section>
 
 <section id="v-gym" hidden>
   <div id="gcal">
-    <div class="card"><h2 style="font-size:28px;margin-bottom:8px">Start a workout</h2><div class="gpick" id="gpick"></div>
+    <div class="card"><h2 style="font-size:28px;margin-bottom:2px">Start a workout</h2><p class="note" style="margin:0 0 8px">Tap a day to start it.</p><div class="dstrip big" id="gpick"></div><div class="gpick" id="gxtra" style="margin-top:8px"></div>
       <div class="row" style="margin-top:8px"><label for="wph">Phase</label><select id="wph"><option value="1">Phase 1</option><option value="2">Phase 2</option></select><span class="note" id="gphn"></span></div></div>
     <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="b ghost" id="gprev" aria-label="Previous month">‹</button><h2 id="gmon" style="font-size:26px;margin:0"></h2><button class="b ghost" id="gnext" aria-label="Next month">›</button></div>
       <div class="gcal" id="ggrid" style="margin-top:10px"></div><p class="note" id="gstat" style="margin:8px 0 0"></p></div>
@@ -473,10 +482,11 @@ html[data-role=guest] #nextmeal{display:none}
   <div id="gdo" hidden>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 id="whead" style="font-size:30px"></h2><span class="note" id="wsum"></span></div>
     <div class="tr" style="height:10px;background:var(--steel);border-radius:5px;margin-top:8px"><div id="wprog" class="fl" style="height:100%;width:0;background:var(--ok);border-radius:5px"></div></div>
-    <div class="row" style="margin-top:8px"><button class="b ghost" id="gback">📅 Calendar &amp; other workouts</button></div>
+    <div class="dstrip" id="gdays" style="margin-top:10px" aria-label="Switch day"></div><div class="row" style="margin-top:8px"><button class="b ghost" id="gback">📅 Calendar &amp; history</button></div>
     <select id="wday" hidden aria-hidden="true"></select></div>
   <div id="wdone"></div>
   <div id="exs"></div>
+  <div id="wnext" style="margin:0 0 12px"></div>
   <div class="row" style="margin:6px 0 14px"><button class="b ghost" id="wclr">Clear this workout's sets</button><span class="note" id="wclrm"></span></div>
   <p class="note">Grey numbers = what you did last time. Same again? Just tap <b>Done</b>. The rest countdown starts by itself and beeps for the next set.</p>
   </div>
@@ -724,7 +734,7 @@ function renderToday(){
   if(cur)lines.push(`<h2>Now: ${esc(cur[3])}</h2><p>until ${t12(cur[1])}</p>`);else lines.push(`<h2>${sp?"Gym day – "+esc(sp):"Rest day – recover well"}</h2>`);
   if(next){const m=Math.round((next[0]-h)*60);lines.push(`<p>Next at <b>${t12(next[0])}</b> (in ${m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min"}): ${esc(next[3])}</p>`)}
   if(cur&&cur[2]=="gym"||next&&next[2]=="gym"&&next[0]-h<0.5)lines.push(`<p><button class="b" style="background:#fff;color:#111;margin-top:8px" id="gogym">Open today's workout</button></p>`);
-  $("now").innerHTML=lines.join("");$("gogym")&&($("gogym").onclick=()=>{GV.mode="do";show("gym")});
+  $("now").innerHTML=lines.join("");$("gogym")&&($("gogym").onclick=()=>{if(PLAN.split[dayKey()]){$("wday").value=PLAN.split[dayKey()];GV.day=dayKey()}GV.mode="do";show("gym")});
   // do-now: only what matters right now
   const dn=[];const dm=dueMeal();
   if(!d.weight&&h<12)dn.push(`<form id="dnw" class="row"><label for="dnwi" style="flex:1 1 180px">Morning weigh-in (after toilet, before food)</label><input id="dnwi" type="number" inputmode="decimal" step="0.1" placeholder="kg" style="width:110px"><button class="b red">Save</button></form>`);
@@ -880,11 +890,12 @@ function renderBook(){const ph=$("bph").value,prog=PLAN.program[ph]||{};
   const rest=WEEK.filter(d=>!PLAN.split[d]);
   let n=0;
   $("book").innerHTML=order.map(([days,w])=>{const ex=prog[w]||[];n+=ex.length;
-    return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">${esc(days)} · ${esc(w)}</h2>${w!="abs"?`<button class="b ghost" data-go="${esc(w)}">Start this workout</button>`:""}</div>`+
+    return `<div class="card" id="bk-${esc(w)}" style="scroll-margin-top:84px"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">${esc(days)} · ${esc(w)}</h2>${w!="abs"?`<button class="b red" data-go="${esc(w)}">▶ Start ${esc(days.split(" + ")[0])}</button>`:""}</div>`+
     (ex.length?ex.map(e=>`<div class="bk"><div><h4>${esc(e[0])}</h4><span class="note">${e[1].length} sets${e[3]?" · "+esc(e[3]):""}</span>${e[4]?`<span class="note"> · Tempo 3-1-1, hold = ${esc(e[4])}</span>`:""}</div><ol>${e[1].map(t=>`<li>${esc(t)}</li>`).join("")}</ol><div class="rs">${fmtRest(e[2])}<br><span class="note">rest</span></div>${e[5]?`<div style="grid-column:1/-1">${bodyMap(e[5])}</div>`:""}${howTo(e)?`<ul class="how" style="grid-column:1/-1">${howTo(e)}</ul>`:""}</div>`).join(""):`<p class="note">No exercises yet.</p>`)+`</div>`}).join("")+
     `<div class="card"><h2 style="font-size:28px">Cardio</h2>${PLAN.cardio.map(c=>`<p style="margin:6px 0"><b>Weeks ${c[0]}–${c[1]}:</b> ${esc(c[2])}</p>`).join("")}</div>`;
   $("bsum").textContent=`${order.length} workouts · rest days: ${rest.join(", ")||"none"}`;
-  $("book").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{$("wph").value=ph;$("wday").value=b.dataset.go;gymPicked=true;GV.mode="do";show("gym")});}
+  $("bdays").innerHTML=dayStrip(null,d=>d==dayKey()?"Today":"");
+  $("book").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{$("wph").value=ph;$("wday").value=b.dataset.go;gymPicked=true;GV.day=dayFor(b.dataset.go);GV.mode="do";show("gym")});}
 $("bph").onchange=renderBook;
 
 // ---------- coach: how-to guides, swaps, rep feedback ----------
@@ -1265,11 +1276,15 @@ function swapPanel(g,e,orig){const ps=parts(e[0]);let h=`<p style="margin:0 0 6p
 function renderGym(){
   $("gcal").hidden=GV.mode!="cal";$("gdo").hidden=GV.mode=="cal";if(GV.mode=="cal"){renderCal();return}
   const ph=$("wph").value,wd=$("wday").value,d=day(ds(today())),rest=!PLAN.split[dayKey()];
-  if(rest&&!gymPicked){$("whead").textContent="Rest day";$("wsum").textContent="";$("wprog").style.width="0";$("wdone").innerHTML="";$("exs").innerHTML=`<div class="card" style="font-size:18px">No workout today – rest, eat well, get your steps in. Want to train anyway? Tap <b>📅 Calendar &amp; other workouts</b> above to pick one.</div>`;return}
+  $("gdays").innerHTML=dayStrip(rest&&!gymPicked?null:(GV.day||dayFor(wd)));$("wnext").innerHTML="";
+  if(rest&&!gymPicked){$("whead").textContent="Rest day";$("wsum").textContent="";$("wprog").style.width="0";$("wdone").innerHTML="";$("exs").innerHTML=`<div class="card" style="font-size:18px">No workout today – rest, eat well, get your steps in. Want to train anyway? Tap any day above.</div>`;return}
   const list=gymList(),lt=d.later||[];
   const ids=[];list.forEach(([g,e])=>e[1].forEach((x,si)=>ids.push(ph+"|"+g+"|"+e[0]+"|"+si)));
   const done=ids.filter(i=>d.sets[i]&&d.sets[i].done).length;
-  $("whead").textContent=wd.charAt(0).toUpperCase()+wd.slice(1)+(PLAN.split[dayKey()]==wd?" · today":"");
+  const cd=GV.day||dayFor(wd);
+  $("whead").textContent=(cd?cd+" · ":"")+wd.charAt(0).toUpperCase()+wd.slice(1)+(cd==dayKey()&&PLAN.split[dayKey()]==wd?" · today":"");
+  {const i=WEEK.indexOf(cd);let nd="";if(i>=0)for(let j=1;j<7;j++){const x=WEEK[(i+j)%7];if(PLAN.split[x]){nd=x;break}}
+   const nw=nd&&PLAN.split[nd];$("wnext").innerHTML=nw&&list.length?`<button class="b ghost" style="width:100%;min-height:52px" data-w="${esc(nw)}" data-day="${nd}">Next in your plan: ${nd} · ${esc(gCap(nw))} ▶</button>`:""}
   $("wsum").textContent=`${done} of ${ids.length} sets${done?"":" · about "+estMin(list)+" min"}`;
   $("wprog").style.width=(ids.length?done/ids.length*100:0)+"%";
   if(done&&done==ids.length){const ss=ids.map(i=>d.sets[i]);const vol=ss.reduce((a,s)=>a+(s.w||0)*(s.r||0),0);const ts=ss.map(s=>s.t).filter(Boolean);const mins=ts.length>1?Math.round((Math.max(...ts)-Math.min(...ts))/60000):0;
@@ -1296,7 +1311,7 @@ function renderGym(){
        <span class="tg"><b>Set ${si+1}</b>${esc(t)}</span>
        <input type="number" inputmode="decimal" step="0.5" placeholder="${sw!=null?sw:"kg"}" aria-label="Weight kg set ${si+1}" value="${s.w??""}" id="w-${ei}-${si}">
        <input type="number" inputmode="numeric" placeholder="${ls&&ls.r!=null?ls.r:(isNaN(tr)?"reps":tr)}" aria-label="Reps set ${si+1}" value="${s.r??""}" id="r-${ei}-${si}">
-       <button class="b">${s.done?(s.pr?"🏆":"✓"):"Done"}</button></div>${fb?`<div class="fb ${fb.c}">${esc(fb.t)}</div>`:""}`}).join("")+`</div>`}).join(""):`<div class="card">${rest?"No workout today – rest and eat well. Want to train anyway? Tap <b>📅 Calendar &amp; other workouts</b> above.":"No exercises yet – add them in Edit plan → Workouts."}</div>`);
+       <button class="b">${s.done?(s.pr?"🏆":"✓"):"Done"}</button></div>${fb?`<div class="fb ${fb.c}">${esc(fb.t)}</div>`:""}`}).join("")+`</div>`}).join(""):`<div class="card">${rest?"No workout today – rest and eat well. Want to train anyway? Tap any day above.":"No exercises yet – add them in Edit plan → Workouts."}</div>`);
   if(!IN_C)fillWger();
 }
 $("wday").onchange=()=>{gymPicked=true;renderGym()};$("wph").onchange=()=>{gymPicked=true;renderGym()};
@@ -2112,9 +2127,10 @@ function renderCal(){
   loadCal();
   // workout buttons
   const tk=ds(today()),td=dayData(tk),tw=wkOf(td),plan=PLAN.split[dayKey()];
-  $("gpick").innerHTML=wnames().map(v=>{const dd=WEEK.filter(d=>PLAN.split[d]==v);
-    const started=tw&&tw.g==v?`Continue – ${tw.n} sets done`:(plan==v?"Today's plan":(dd.length?dd.join(", "):"Any day"));
-    return `<button type="button" data-w="${esc(v)}" class="${plan==v?"today":""}" style="--gc:${gCol(v)}">${esc(gCap(v))}<small>${esc(started)}</small></button>`}).join("")||`<p class="note">No workouts yet – add them in Edit plan → Workouts.</p>`;
+  $("gpick").innerHTML=dayStrip(null,d=>d==dayKey()?(tw&&tw.g==PLAN.split[d]?`Continue · ${tw.n} sets`:"Today"):"");
+  const xtra=wnames().filter(v=>v!="abs"&&!WEEK.some(d=>PLAN.split[d]==v));
+  $("gxtra").innerHTML=xtra.map(v=>`<button type="button" data-w="${esc(v)}" style="--gc:${gCol(v)}">${esc(gCap(v))}<small>Any day</small></button>`).join("");
+  if(!wnames().length)$("gpick").innerHTML=`<p class="note" style="grid-column:1/-1">No workouts yet – add them in Edit plan → Workouts.</p>`;
   $("gphn").textContent=`Your plan is in Phase ${phase()} now.`;
   // month grid
   const m=GV.m,y=m.getFullYear(),mo=m.getMonth(),first=(m.getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
@@ -2140,8 +2156,19 @@ function renderCal(){
   const xs=[];if(sdd.cardio)xs.push("🏃 Cardio done");if(sdd.steps)xs.push(`${(+sdd.steps).toLocaleString()} steps`);if(sdd.weight)xs.push(`${sdd.weight} kg body weight`);
   if(xs.length)g+=`<p class="note" style="margin:8px 0 0">${xs.join(" · ")}</p>`;
   $("gday").innerHTML=g}
-function openWorkout(v){if(v){$("wday").value=v;gymPicked=true}GV.mode="do";renderGym();scrollTo({top:0,behavior:"smooth"})}
-$("gpick").onclick=e=>{const b=e.target.closest("button[data-w]");if(b)openWorkout(b.dataset.w)};
+function openWorkout(v,dk){if(v){$("wday").value=v;gymPicked=true;GV.day=dk||dayFor(v)}GV.mode="do";renderGym();scrollTo({top:0,behavior:"smooth"})}
+// ---------- day strip: one tap from any day to its workout ----------
+function dayFor(w){return PLAN.split[dayKey()]==w?dayKey():(WEEK.find(d=>PLAN.split[d]==w)||"")}
+function dayStrip(cur,extra){const t=dayKey();
+  return WEEK.map(d=>{const w=PLAN.split[d]||"",x=extra?extra(d):"";
+    return `<button type="button" data-day="${d}" data-w="${esc(w)}" class="${d==t?"tod ":""}${cur&&d==cur?"on ":""}${w?"":"rest"}" style="--gc:${w?gCol(w):"transparent"}" aria-label="${d}${d==t?" (today)":""}: ${w?esc(gCap(w)):"rest day"}"${cur&&d==cur?' aria-current="true"':""}><b>${d}</b><small>${w?esc(gCap(w)):"Rest"}</small>${x?`<em>${esc(x)}</em>`:""}</button>`}).join("")}
+function stripClick(e,go){const b=e.target.closest("button[data-day]");if(!b)return;
+  if(!b.dataset.w){toast(b.dataset.day+" is a rest day in your plan");return}go(b.dataset.w,b.dataset.day)}
+$("gpick").onclick=e=>stripClick(e,openWorkout);
+$("gxtra").onclick=e=>{const b=e.target.closest("button[data-w]");if(b)openWorkout(b.dataset.w,"")};
+$("gdays").onclick=e=>stripClick(e,openWorkout);
+$("wnext").onclick=e=>{const b=e.target.closest("button[data-w]");if(b)openWorkout(b.dataset.w,b.dataset.day)};
+$("bdays").onclick=e=>stripClick(e,(w,d)=>{const c=$("bk-"+w);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})});
 $("ggrid").onclick=e=>{const b=e.target.closest("button[data-k]");if(!b)return;GV.sel=b.dataset.k;renderCal()};
 $("gprev").onclick=()=>{GV.m=new Date(GV.m.getFullYear(),GV.m.getMonth()-1,1);renderCal()};
 $("gnext").onclick=()=>{GV.m=new Date(GV.m.getFullYear(),GV.m.getMonth()+1,1);renderCal()};
